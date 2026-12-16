@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Assinatura Eletrônica — Conselho Supremo da Irmandade (Manaus/AM)</title>
+
+  <!-- Tailwind CSS para layout responsivo mobile-first -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonte Inter (Interface) e Merriweather/Georgia (Documento Oficial) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Biblioteca jsPDF para geração de PDF vetorial 100% à prova de cortes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    // Configuração de cores institucionais no Tailwind
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0f294a',
+            royal: '#1e4e8c',
+            gold: '#c9972c',
+            goldLight: '#f6ebd2',
+            parchment: '#f1f4f8',
+            whatsapp: '#25D366',
+            whatsappDark: '#1da851'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Georgia', '"Times New Roman"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos complementares e regras de impressão nativa (@media print) */
+    body {
+      background-color: #f1f4f8;
+      color: #1a202c;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tipografia clássica do corpo da Ata */
+    .ata-document {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    /* Área de assinatura manuscrita sem rolagem acidental no toque */
+    .signature-pad-container {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Animação suave para toasts e transições */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Fallback de impressão nativa impecável (Ctrl+P / Imprimir no celular) */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      #print-area {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .ata-clause {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- CONTAINER DE NOTIFICAÇÕES (TOASTS) — Substitui alert() -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none no-print"></div>
+
+  <!-- MODAL DE CONFIRMAÇÃO INTERNO — Substitui confirm() -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 animate-fade-up">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold">⚖️</div>
+        <h3 id="confirm-title" class="text-base font-bold text-navy">Confirmar Ação</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-5 leading-relaxed"></p>
+      <div class="flex gap-2 justify-end">
+        <button id="confirm-cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button id="confirm-ok" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-navy hover:bg-royal transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTAINER PRINCIPAL -->
+  <div class="max-w-3xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
+
+    <!-- CABEÇALHO INSTITUCIONAL COM BRASÃO SVG EXCLUSIVO -->
+    <header class="bg-gradient-to-br from-navy via-[#153a6b] to-royal text-white rounded-2xl p-5 sm:p-6 shadow-lg border-b-4 border-gold mb-5 text-center relative overflow-hidden no-print">
+      <!-- Detalhe decorativo sutil de fundo -->
+      <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/5 pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-10 w-40 h-40 rounded-full bg-gold/10 pointer-events-none"></div>
+
+      <!-- Brasão SVG: Escudo Azul-Marinho e Dourado + Balança/Coroa + Encontro das Águas (Rio Negro e Solimões) -->
+      <div class="flex justify-center mb-3">
+        <svg width="74" height="78" viewBox="0 0 120 128" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md">
+          <!-- Coroa Institucional -->
+          <path d="M36 22 L32 10 L46 16 L60 6 L74 16 L88 10 L84 22 Z" fill="#c9972c" stroke="#f6ebd2" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="60" cy="5" r="2.5" fill="#f6ebd2"/>
+          <circle cx="32" cy="9" r="2" fill="#f6ebd2"/>
+          <circle cx="88" cy="9" r="2" fill="#f6ebd2"/>
+
+          <!-- Corpo do Escudo -->
+          <path d="M22 26 H98 V66 C98 94 60 118 60 118 C60 118 22 94 22 66 Z" fill="#0f294a" stroke="#c9972c" stroke-width="4.5"/>
+          <path d="M27 31 H93 V65 C93 89 60 111 60 111 C60 111 27 89 27 65 Z" fill="none" stroke="#f6ebd2" stroke-width="1" opacity="0.45"/>
+
+          <!-- Balança da Justiça Estilizada -->
+          <line x1="60" y1="36" x2="60" y2="66" stroke="#c9972c" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="40" y1="43" x2="80" y2="43" stroke="#c9972c" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M40 43 L34 55 H46 Z" fill="none" stroke="#f6ebd2" stroke-width="1.6"/>
+          <path d="M33 55 Q40 60 47 55 Z" fill="#c9972c"/>
+          <path d="M80 43 L74 55 H86 Z" fill="none" stroke="#f6ebd2" stroke-width="1.6"/>
+          <path d="M73 55 Q80 60 87 55 Z" fill="#c9972c"/>
+          <rect x="53" y="65" width="14" height="3" rx="1.5" fill="#c9972c"/>
+
+          <!-- Ondas: Encontro das Águas (Rio Negro escuro + Rio Solimões barrento/dourado) -->
+          <clipPath id="shield-clip">
+            <path d="M25 28 H95 V66 C95 92 60 114 60 114 C60 114 25 92 25 66 Z"/>
+          </clipPath>
+          <g clip-path="url(#shield-clip)">
+            <!-- Rio Negro -->
+            <path d="M20 78 Q38 71 58 78 T100 78 V92 Q80 85 60 92 T20 92 Z" fill="#09172b"/>
+            <!-- Rio Solimões -->
+            <path d="M20 89 Q40 82 60 89 T100 89 V118 H20 Z" fill="#c9972c"/>
+            <!-- Linha de encontro das águas -->
+            <path d="M20 89 Q40 82 60 89 T100 89" fill="none" stroke="#f6ebd2" stroke-width="1.5" opacity="0.8"/>
+          </g>
+        </svg>
+      </div>
+
+      <h1 id="header-title" class="text-lg sm:text-xl font-extrabold tracking-wide uppercase">
+        Conselho Supremo da Irmandade
+      </h1>
+      <p id="header-subtitle" class="text-xs sm:text-sm text-blue-100 mt-1 font-medium">
+        Manaus/AM • Portal de Assinatura Eletrônica • Ata Nº 001/2026
+      </p>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- TELA 1: SELEÇÃO DO MEMBRO CONSELHEIRO                               -->
+    <!-- =================================================================== -->
+    <section id="screen-select" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mb-5 animate-fade-up no-print">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-gold bg-goldLight px-2.5 py-0.5 rounded-full mb-1">Etapa 1 de 3</span>
+          <h2 class="text-base sm:text-lg font-bold text-navy">Identifique-se para Assinar a Ata</h2>
+        </div>
+        <span class="text-2xl">🏛️</span>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-4">
+        Selecione o seu nome abaixo para conferir a íntegra das deliberações da sessão extraordinária e registrar sua rubrica eletrônica.
+      </p>
+
+      <!-- Lista de membros renderizada dinamicamente a partir de CONFIG_ATA -->
+      <div id="member-list" class="grid gap-3"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TELA 2: LEITURA, EDIÇÃO NA TELA E ASSINATURA MANUSCRITA             -->
+    <!-- =================================================================== -->
+    <section id="screen-sign" class="hidden space-y-5 mb-5 animate-fade-up">
+
+      <!-- Cartão do Documento da Ata -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 no-print">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-gold bg-goldLight px-2.5 py-0.5 rounded-full mb-1">Etapa 2 de 3</span>
+            <h2 class="text-base sm:text-lg font-bold text-navy">Leitura Oficial da Ata</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Assinando como: <strong id="display-user" class="text-navy"></strong> (<span id="display-role"></span>)
+            </p>
+          </div>
+
+          <!-- Botões discretos de controle do documento -->
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-toggle-expand" onclick="toggleExpandAta()"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              ⤢ Expandir
+            </button>
+            <button type="button" id="btn-toggle-edit" onclick="toggleEditMode()"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+              ✏️ Editar Ata na Tela
+            </button>
+          </div>
+        </div>
+
+        <!-- MODO DE EDIÇÃO NA TELA (Oculto por padrão) -->
+        <div id="edit-panel" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-4 mb-4 space-y-4 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-900">✏️ Modo de Edição Direta da Ata</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="confirmRestoreDefault()"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-red-700 border border-red-200 hover:bg-red-50 transition">
+                ↺ Restaurar Padrão
+              </button>
+              <button type="button" onclick="saveEditsFromUI()"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy text-white hover:bg-royal transition">
+                💾 Salvar Alterações
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Título Institucional</label>
+              <input id="edit-titulo" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-royal" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Subtítulo / Número</label>
+              <input id="edit-subtitulo" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-royal" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Data e Horário</label>
+              <input id="edit-data" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-royal" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Local da Sessão</label>
+              <input id="edit-local" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-royal" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold uppercase text-slate-700">Cláusulas da Ata (uma linha em branco separa parágrafos)</label>
+              <button type="button" onclick="addClauseEditor()"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                + Adicionar Cláusula
+              </button>
+            </div>
+            <div id="edit-clauses-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- VISUALIZAÇÃO OFICIAL DA ATA (Também usada no @media print) -->
+        <div id="print-area" class="ata-document bg-[#fcfcfd] border border-slate-300 rounded-xl p-4 sm:p-6 max-h-[380px] overflow-y-auto shadow-inner transition-all">
+          <!-- Conteúdo renderizado dinamicamente via renderAtaDocument() -->
+        </div>
+      </div>
+
+      <!-- Cartão do Quadro de Assinatura Manuscrita -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 no-print">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-navy flex items-center gap-2">
+            <span>✍️</span> Desenhe sua Rubrica / Assinatura
+          </h3>
+          <button type="button" onclick="clearCanvas()"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Limpar Quadro
+          </button>
+        </div>
+
+        <div class="signature-pad-container relative border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden mb-4">
+          <canvas id="sig-canvas" class="w-full h-44 sm:h-48 block cursor-crosshair"></canvas>
+          <div id="sig-hint" class="absolute inset-x-0 bottom-2 text-center text-xs text-slate-400 pointer-events-none">
+            Assine com o dedo ou mouse dentro desta área
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button type="button" onclick="confirmSignature()"
+            class="flex-1 py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-navy to-royal hover:opacity-95 shadow-md transition active:scale-[0.99]">
+            📜 Confirmar Assinatura e Baixar PDF Oficial
+          </button>
+        </div>
+
+        <button type="button" onclick="goBack()"
+          class="w-full mt-3 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 border border-slate-300 hover:bg-slate-50 transition">
+          ← Trocar de Membro Conselheiro
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TELA 3: CONFIRMAÇÃO, PRÉVIA, RECIBO E WHATSAPP                      -->
+    <!-- =================================================================== -->
+    <section id="screen-done" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mb-5 animate-fade-up no-print">
+      <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 text-center mb-5">
+        <div class="text-2xl mb-1">✅</div>
+        <h2 class="text-base sm:text-lg font-extrabold">Assinatura Registrada e PDF Gerado!</h2>
+        <p class="text-xs sm:text-sm text-emerald-700 mt-1">
+          O documento vetorial oficial foi baixado no seu dispositivo.
+        </p>
+      </div>
+
+      <!-- Prévia visual da assinatura e Hash -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 flex flex-col sm:flex-row items-center gap-4">
+        <div class="bg-white border border-slate-200 rounded-lg p-2 w-44 h-20 flex items-center justify-center shrink-0">
+          <img id="preview-sig-img" src="" alt="Prévia da assinatura" class="max-h-full max-w-full object-contain" />
+        </div>
+        <div class="text-xs sm:text-sm text-slate-700 text-center sm:text-left space-y-1">
+          <div><strong>Assinante:</strong> <span id="done-user" class="text-navy font-semibold"></span></div>
+          <div><strong>Data/Hora (Manaus):</strong> <span id="done-time"></span></div>
+          <div>
+            <strong>Hash SHA-256:</strong>
+            <span id="done-hash" class="font-mono text-xs bg-navy text-goldLight px-2 py-0.5 rounded font-bold tracking-wider"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recibo formatado para WhatsApp -->
+      <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+        Recibo Digital para o Grupo ("É o grupo"):
+      </label>
+      <div id="receipt-text" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-mono text-xs text-slate-800 whitespace-pre-wrap break-words mb-4"></div>
+
+      <!-- Ações principais -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <a id="wa-link" href="#" target="_blank" rel="noopener"
+          class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-whatsapp hover:bg-whatsappDark shadow-sm transition text-center">
+          📲 Enviar Comprovante no WhatsApp
+        </a>
+        <button type="button" onclick="copyReceipt()"
+          class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-bold text-sm text-navy bg-goldLight border border-gold/40 hover:bg-amber-100 transition">
+          📋 Copiar Recibo
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" onclick="downloadLastPDF()"
+          class="py-3 px-4 rounded-xl font-semibold text-xs sm:text-sm text-white bg-navy hover:bg-royal transition">
+          ⬇️ Baixar PDF Novamente
+        </button>
+        <button type="button" onclick="window.print()"
+          class="py-3 px-4 rounded-xl font-semibold text-xs sm:text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          🖨️ Imprimir / Fallback Navegador
+        </button>
+      </div>
+
+      <button type="button" onclick="goBack()"
+        class="w-full mt-4 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 border border-slate-300 hover:bg-slate-50 transition">
+        ← Voltar ao Início (Outro Membro Assinar)
+      </button>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAINEL DE CONFERÊNCIA E AUDITORIA DO ORGANIZADOR (JOÃO VICTOR)      -->
+    <!-- =================================================================== -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden no-print">
+      <details id="audit-details" class="group">
+        <summary class="flex items-center justify-between p-4 sm:p-5 cursor-pointer select-none list-none bg-slate-50/70 hover:bg-slate-100/80 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🛡️</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-navy">Painel de Auditoria e Quórum (Organizador)</h3>
+              <p class="text-xs text-slate-500">Valide recibos do WhatsApp e gere o PDF Consolidado com as 3 assinaturas</p>
+            </div>
+          </div>
+          <span class="text-slate-400 font-bold transition-transform group-open:rotate-180">▼</span>
+        </summary>
+
+        <div class="p-4 sm:p-5 border-t border-slate-200 space-y-4">
+          <p class="text-xs sm:text-sm text-slate-600">
+            Cole abaixo todas as mensagens de comprovante enviadas pelos membros no grupo <strong>"É o grupo"</strong> (pode colar tudo de uma vez):
+          </p>
+
+          <textarea id="audit-input" rows="5"
+            placeholder="Cole aqui os recibos com Nome, Data/Hora e Hash SHA-256 enviados no WhatsApp..."
+            class="w-full p-3 text-xs font-mono rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal"></textarea>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="button" onclick="checkReceipts()"
+              class="flex-1 py-3 px-4 rounded-xl font-bold text-sm text-white bg-navy hover:bg-royal transition">
+              🔍 Validar Assinaturas e Quórum
+            </button>
+            <button type="button" onclick="generateConsolidatedPDF()"
+              class="flex-1 py-3 px-4 rounded-xl font-bold text-sm text-navy bg-goldLight border border-gold hover:bg-amber-100 transition">
+              📑 Gerar PDF Consolidado (3 Assinaturas)
+            </button>
+          </div>
+
+          <!-- Barra de Progresso do Quórum -->
+          <div id="quorum-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span class="text-navy">Status do Quórum Deliberativo</span>
+              <span id="quorum-label" class="text-royal">0/3</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="quorum-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Lista de resultados da auditoria -->
+          <div id="audit-results" class="space-y-2"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- RODAPÉ DISCRETO -->
+    <footer class="text-center text-xs text-slate-400 mt-6 no-print">
+      Conselho Supremo da Irmandade — Manaus/AM • Autenticação Interna (SHA-256)
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA JAVASCRIPT COMPLETA                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. CONFIGURAÇÃO CENTRAL DA ATA (EDITE AQUI FACILMENTE NO CÓDIGO-FONTE)
+     * =========================================================================
+     * Basta alterar qualquer texto, membro ou cláusula abaixo para atualizar
+     * automaticamente a tela, a impressão e o PDF vetorial gerado via jsPDF.
+     */
+    const CONFIG_ATA_PADRAO = {
+      titulo: "CONSELHO SUPREMO DA IRMANDADE — MANAUS/AM",
+      subtitulo: "ATA DE SESSÃO EXTRAORDINÁRIA Nº 001/2026",
+      numeroAta: "001_2026",
+      dataHorario: "15 de dezembro de 2026, das 22h15 às 22h56 (Horário de Manaus/AM)",
+      local: 'Plenário Virtual Oficial ("É o grupo")',
+      membros: [
+        {
+          id: "jorge",
+          nome: "Jorge Luiz",
+          cargo: "Relator e Tesoureiro"
+        },
+        {
+          id: "joao",
+          nome: "João Victor da Costa Xavier",
+          cargo: "Membro Conselheiro"
+        },
+        {
+          id: "adiel",
+          nome: "Adiel Campos",
+          cargo: "Membro Conselheiro"
+        }
+      ],
+      clausulas: [
+        {
+          titulo: "1. ABERTURA DA SESSÃO",
+          paragrafos: [
+            "Às 22h15 do dia 15 de dezembro de 2026, o relator Jorge Luiz convocou extraordinariamente o Conselho dos Três para deliberar sobre a programação cinematográfica da irmandade, com imediata abertura de diálogo confirmada pelos membros Adiel Campos e João Victor da Costa Xavier."
+          ]
+        },
+        {
+          titulo: "2. PRESTAÇÃO DE CONTAS E QUITAÇÃO DE DÉBITOS (TESOURARIA)",
+          paragrafos: [
+            "O conselheiro João Victor da Costa Xavier solicitou a chave PIX do tesoureiro Jorge Luiz (Jorgeluizsp07@gmail.com) para regularização de pendência financeira referente ao último domingo: Valor Principal de R$ 60,00 + Juros Moratórios de Praxe de R$ 6,38 = Total Quitado de R$ 66,38. O tesoureiro Jorge Luiz acusou o recebimento integral na mesma data, concedendo plena quitação, agradecendo pela celeridade e registrando a preservação da boa-fé, dos costumes e da honra do Conselho."
+          ]
+        },
+        {
+          titulo: "3. REMARCAÇÃO DA DATA DO EVENTO",
+          paragrafos: [
+            "O membro Adiel Campos comunicou formalmente a impossibilidade de comparecimento na data originalmente prevista (19/12/2026), em virtude de convocação para a confraternização corporativa de sua empresa junto aos demais administradores, solicitando o perdão do Conselho e a remarcação do encontro. Após lamentar a baixa diplomática, o conselheiro João Victor abriu deliberação para escolha de nova data. O relator Jorge Luiz propôs subsidiariamente os dias 18/12/2026 (sexta-feira, após o expediente comercial) ou 20/12/2026 (domingo, após as 20h). Por concordância unânime, ficou oficialmente restabelecida a sessão para o dia 18/12/2026 (sexta-feira), após o horário comercial."
+          ]
+        },
+        {
+          titulo: "4. ALTERAÇÃO DO LOCAL DA SESSÃO",
+          paragrafos: [
+            "O relator Jorge Luiz propôs a transferência do evento do Manauara Shopping para o Manaus Plaza Shopping, apontando que os filmes em pauta (Duna ou Doom) possuem meia-entrada a R$ 18,24 no Plaza, contra R$ 25,00 no Manauara.",
+            "• Voto de João Victor da Costa Xavier: Acompanhou o relator sob dois fundamentos: (i) Responsabilidade Fiscal, com economia direta de R$ 6,76 por ingresso (cerca de 27%), verba passível de redirecionamento para pipoca e lanche; e (ii) Estratégia Logística, pois o acesso pela Av. Djalma Batista facilita o deslocamento de todos na saída do expediente e poupa a irmandade do trânsito intenso do Manauara no horário de pico.",
+            "• Voto de Adiel Campos: Intimado pelo relator, manifestou concordância expressa, elogiando a conveniência do local e a visão econômica apresentada.",
+            "• Deliberação: Aprovada por unanimidade a transferência do evento para o Manaus Plaza Shopping."
+          ]
+        },
+        {
+          titulo: "5. REQUERIMENTO DE ACOMPANHANTE, RESSALVAS E CLÁUSULA DE EXCEÇÃO",
+          paragrafos: [
+            "Diante de questionamento diplomático inicial de João Victor sobre a participação de acompanhantes, o conselheiro Adiel Campos protocolou requerimento formal solicitando autorização para que sua estimada namorada participe da sessão de 18/12/2026.",
+            "• Voto de João Victor da Costa Xavier: Deferiu o pedido sem óbices para a presente ocasião, consignando expressa recomendação em ata para que o requerente pondere solicitações análogas em eventos vindouros, preservando futuras reuniões exclusivas da irmandade.",
+            '• Voto do Relator Jorge Luiz (22h51): Acolheu por ora a manifestação do membro Adiel para esta sessão, mas ressaltou em voto que as futuras reuniões/eventos do Conselho deverão ser única e exclusivamente destinados aos membros oficiais, não devendo esta concessão excepcional ser considerada como nova regra ("É o voto do relator. Ensina-se, Cumpra-se.").',
+            "• Manifestação Final e Cláusula de Exceção — Adiel Campos (22h56): Declarou compreender e respeitar a preservação da exclusividade dos encontros, comprometendo-se a assegurar que os próximos eventos sejam reservados exclusivamente aos integrantes oficiais. Solicitou, contudo, o registro de Cláusula de Exceção permitindo que, em ocasiões especiais nas quais a presença de sua namorada se faça necessária ou seja de seu particular interesse, sua participação possa ser novamente submetida à apreciação do Conselho — não como exigência, mas como pedido de consideração a ser recebido com cordialidade e, se possível, deferido de bom grado."
+          ]
+        },
+        {
+          titulo: "6. CONSOLIDAÇÃO FINAL E ENCERRAMENTO",
+          paragrafos: [
+            "Restam oficialmente acordados por unanimidade: (a) Data: 18/12/2026 após o horário comercial; (b) Local: Manaus Plaza Shopping; e (c) Acompanhante: Deferida excepcionalmente para esta data com registro das ressalvas e da Cláusula de Exceção. Nada mais havendo a tratar, o relator declarou encerrada a sessão às 22h56, lavrando-se a presente ata para assinatura eletrônica dos ilustres membros em Manaus/AM."
+          ]
+        }
+      ]
+    };
+
+    // Chaves de armazenamento local (localStorage)
+    const STORAGE_KEY_ATA = "conselho_irmandade_ata_v2";
+    const STORAGE_KEY_SIGS = "conselho_irmandade_sigs_v2";
+
+    // Estado ativo da aplicação
+    let CONFIG_ATA = loadAtaConfig();
+    let localSignatures = loadLocalSignatures();
+    let currentMember = null;
+    let lastGeneratedSignature = null;
+    let isAtaExpanded = false;
+    let isEditMode = false;
+    let lastAuditValidated = {}; // Armazena hashes validados no painel do organizador
+
+    /**
+     * =========================================================================
+     * 2. PERSISTÊNCIA (LOCALSTORAGE) E UTILITÁRIOS DE UI
+     * =========================================================================
+     */
+    function loadAtaConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_ATA);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn("Não foi possível carregar edições salvas da Ata:", e);
+      }
+      return JSON.parse(JSON.stringify(CONFIG_ATA_PADRAO));
+    }
+
+    function loadLocalSignatures() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SIGS);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn("Erro ao carregar assinaturas locais:", e);
+      }
+      return {};
+    }
+
+    function saveLocalSignature(memberId, sigObj) {
+      localSignatures[memberId] = sigObj;
+      try {
+        localStorage.setItem(STORAGE_KEY_SIGS, JSON.stringify(localSignatures));
+      } catch (e) {
+        console.warn("Erro ao salvar assinatura no localStorage:", e);
+      }
+    }
+
+    // Toast elegante (substitui alert)
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = {
+        info: "bg-navy text-white border-gold/60",
+        success: "bg-emerald-700 text-white border-emerald-400",
+        warning: "bg-amber-600 text-white border-amber-300",
+        error: "bg-red-700 text-white border-red-400"
+      };
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold text-center animate-fade-up ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 320);
+      }, 3200);
+    }
+
+    // Modal de confirmação elegante (substitui confirm)
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      const btnOk = document.getElementById("confirm-ok");
+      const btnCancel = document.getElementById("confirm-cancel");
+
+      const close = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+
+      btnCancel.onclick = close;
+      btnOk.onclick = () => {
+        close();
+        if (typeof onConfirm === "function") onConfirm();
+      };
+    }
+
+    // Remove acentos e caracteres especiais para nomes de arquivo limpos
+    function sanitizeFileName(str) {
+      return str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+
+    /**
+     * =========================================================================
+     * 3. RENDERIZAÇÃO DAS TELAS E DO DOCUMENTO DA ATA
+     * =========================================================================
+     */
+    function renderHeader() {
+      document.getElementById("header-title").textContent = CONFIG_ATA.titulo;
+      document.getElementById("header-subtitle").textContent = `Portal de Assinatura Eletrônica • ${CONFIG_ATA.subtitulo}`;
+    }
+
+    function renderMemberList() {
+      const list = document.getElementById("member-list");
+      list.innerHTML = "";
+
+      CONFIG_ATA.membros.forEach((m) => {
+        const signed = Boolean(localSignatures[m.id]);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full flex items-center justify-between p-4 rounded-xl border-2 border-slate-200 bg-slate-50/70 hover:border-royal hover:bg-blue-50/50 transition text-left group active:scale-[0.99]";
+        btn.onclick = () => selectUser(m);
+
+        btn.innerHTML = `
+          <div class="pr-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm sm:text-base text-navy group-hover:text-royal transition">${escapeHtml(m.nome)}</span>
+              ${
+                signed
+                  ? '<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✔ Assinado neste aparelho</span>'
+                  : '<span class="inline-flex items-center text-[11px] font-semibold bg-slate-200/80 text-slate-600 px-2 py-0.5 rounded-full">Pendente</span>'
+              }
+            </div>
+            <span class="text-xs text-slate-500 block mt-0.5">${escapeHtml(m.cargo)}</span>
+          </div>
+          <span class="text-royal font-extrabold text-lg group-hover:translate-x-1 transition-transform">→</span>
+        `;
+        list.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderAtaDocument() {
+      const container = document.getElementById("print-area");
+      const membrosTexto = CONFIG_ATA.membros
+        .map((m) => `${m.nome} (${m.cargo})`)
+        .join("; ");
+
+      let clausesHtml = "";
+      CONFIG_ATA.clausulas.forEach((cl) => {
+        const parasHtml = cl.paragrafos
+          .map((p) => `<p class="mb-2.5 text-justify leading-relaxed text-[13.5px] sm:text-sm text-slate-800">${escapeHtml(p)}</p>`)
+          .join("");
+        clausesHtml += `
+          <div class="ata-clause mb-4">
+            <h4 class="font-sans font-bold text-xs sm:text-[13px] uppercase tracking-wide text-navy border-b border-slate-200 pb-1 mb-2">
+              ${escapeHtml(cl.titulo)}
+            </h4>
+            ${parasHtml}
+          </div>
+        `;
+      });
+
+      container.innerHTML = `
+        <div class="text-center border-b-2 border-navy pb-3 mb-4">
+          <div class="font-sans font-extrabold text-navy text-sm sm:text-base uppercase tracking-wide">
+            ${escapeHtml(CONFIG_ATA.titulo)}
+          </div>
+          <div class="font-sans font-semibold text-xs text-slate-600 mt-0.5">
+            ${escapeHtml(CONFIG_ATA.subtitulo)}
+          </div>
+        </div>
+
+        <div class="bg-slate-100/80 border border-slate-200 rounded-lg p-3 mb-4 text-xs sm:text-[13px] font-sans text-slate-700 space-y-1">
+          <div><strong class="text-navy">Data e Horário:</strong> ${escapeHtml(CONFIG_ATA.dataHorario)}</div>
+          <div><strong class="text-navy">Local:</strong> ${escapeHtml(CONFIG_ATA.local)}</div>
+          <div><strong class="text-navy">Membros Presentes:</strong> ${escapeHtml(membrosTexto)}.</div>
+        </div>
+
+        ${clausesHtml}
+      `;
+    }
+
+    function toggleExpandAta() {
+      const box = document.getElementById("print-area");
+      const btn = document.getElementById("btn-toggle-expand");
+      isAtaExpanded = !isAtaExpanded;
+      if (isAtaExpanded) {
+        box.classList.remove("max-h-[380px]", "overflow-y-auto");
+        btn.textContent = "⤡ Recolher";
+      } else {
+        box.classList.add("max-h-[380px]", "overflow-y-auto");
+        btn.textContent = "⤢ Expandir";
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. EDIÇÃO DIRETA NA TELA (SALVA NO LOCALSTORAGE)
+     * =========================================================================
+     */
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const panel = document.getElementById("edit-panel");
+      const btn = document.getElementById("btn-toggle-edit");
+
+      if (isEditMode) {
+        populateEditFields();
+        panel.classList.remove("hidden");
+        btn.textContent = "✖ Fechar Edição";
+      } else {
+        panel.classList.add("hidden");
+        btn.textContent = "✏️ Editar Ata na Tela";
+      }
+    }
+
+    function populateEditFields() {
+      document.getElementById("edit-titulo").value = CONFIG_ATA.titulo;
+      document.getElementById("edit-subtitulo").value = CONFIG_ATA.subtitulo;
+      document.getElementById("edit-data").value = CONFIG_ATA.dataHorario;
+      document.getElementById("edit-local").value = CONFIG_ATA.local;
+      renderEditClausesList();
+    }
+
+    function renderEditClausesList() {
+      const list = document.getElementById("edit-clauses-list");
+      list.innerHTML = "";
+
+      CONFIG_ATA.clausulas.forEach((cl, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-white border border-amber-200 rounded-xl p-3 space-y-2";
+        card.innerHTML = `
+          <div class="flex items-center gap-2">
+            <input type="text" data-clause-title="${idx}" value="${escapeHtml(cl.titulo)}"
+              class="flex-1 px-2.5 py-1.5 text-xs font-bold text-navy rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-royal" />
+            <button type="button" onclick="removeClauseEditor(${idx})"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition" title="Remover cláusula">
+              🗑️
+            </button>
+          </div>
+          <textarea data-clause-body="${idx}" rows="4"
+            class="w-full p-2.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-royal leading-relaxed">${escapeHtml(cl.paragrafos.join("\n\n"))}</textarea>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addClauseEditor() {
+      syncTempEditsFromDOM();
+      const nextNum = CONFIG_ATA.clausulas.length + 1;
+      CONFIG_ATA.clausulas.push({
+        titulo: `${nextNum}. NOVA DELIBERAÇÃO`,
+        paragrafos: ["Descreva aqui os termos deliberados pelo Egrégio Conselho."]
+      });
+      renderEditClausesList();
+      showToast("Nova cláusula adicionada ao final.", "info");
+    }
+
+    function removeClauseEditor(index) {
+      if (CONFIG_ATA.clausulas.length <= 1) {
+        showToast("A Ata precisa ter ao menos uma cláusula.", "warning");
+        return;
+      }
+      syncTempEditsFromDOM();
+      CONFIG_ATA.clausulas.splice(index, 1);
+      renderEditClausesList();
+      showToast("Cláusula removida.", "info");
+    }
+
+    function syncTempEditsFromDOM() {
+      const titles = document.querySelectorAll("[data-clause-title]");
+      const bodies = document.querySelectorAll("[data-clause-body]");
+      const updatedClauses = [];
+      titles.forEach((input, i) => {
+        const titleVal = input.value.trim() || `CLÁUSULA ${i + 1}`;
+        const bodyRaw = bodies[i].value.trim();
+        const paragraphs = bodyRaw
+          .split(/\n\s*\n/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+        updatedClauses.push({
+          titulo: titleVal,
+          paragrafos: paragraphs.length ? paragraphs : [""]
+        });
+      });
+      CONFIG_ATA.clausulas = updatedClauses;
+    }
+
+    function saveEditsFromUI() {
+      CONFIG_ATA.titulo = document.getElementById("edit-titulo").value.trim() || CONFIG_ATA_PADRAO.titulo;
+      CONFIG_ATA.subtitulo = document.getElementById("edit-subtitulo").value.trim() || CONFIG_ATA_PADRAO.subtitulo;
+      CONFIG_ATA.dataHorario = document.getElementById("edit-data").value.trim() || CONFIG_ATA_PADRAO.dataHorario;
+      CONFIG_ATA.local = document.getElementById("edit-local").value.trim() || CONFIG_ATA_PADRAO.local;
+      syncTempEditsFromDOM();
+
+      try {
+        localStorage.setItem(STORAGE_KEY_ATA, JSON.stringify(CONFIG_ATA));
+      } catch (e) {
+        console.warn("Erro ao persistir Ata:", e);
+      }
+
+      renderHeader();
+      renderAtaDocument();
+      toggleEditMode();
+      showToast("Alterações salvas! O PDF refletirá o novo texto.", "success");
+    }
+
+    function confirmRestoreDefault() {
+      showConfirm(
+        "Restaurar Ata Oficial Padrão?",
+        "Todas as edições feitas na tela serão substituídas pelo texto original da Ata Nº 001/2026.",
+        () => {
+          CONFIG_ATA = JSON.parse(JSON.stringify(CONFIG_ATA_PADRAO));
+          localStorage.removeItem(STORAGE_KEY_ATA);
+          populateEditFields();
+          renderHeader();
+          renderAtaDocument();
+          showToast("Texto oficial padrão restaurado com sucesso.", "success");
+        }
+      );
+    }
+
+    /**
+     * =========================================================================
+     * 5. NAVEGAÇÃO ENTRE TELAS E CANVAS DE ASSINATURA (POINTER + TOUCH)
+     * =========================================================================
+     */
+    function selectUser(member) {
+      currentMember = member;
+      document.getElementById("display-user").textContent = member.nome;
+      document.getElementById("display-role").textContent = member.cargo;
+
+      document.getElementById("screen-select").classList.add("hidden");
+      document.getElementById("screen-done").classList.add("hidden");
+      document.getElementById("screen-sign").classList.remove("hidden");
+
+      renderAtaDocument();
+      setTimeout(() => {
+        resizeCanvas();
+        clearCanvas();
+      }, 60);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBack() {
+      clearCanvas();
+      if (isEditMode) toggleEditMode();
+      document.getElementById("screen-sign").classList.add("hidden");
+      document.getElementById("screen-done").classList.add("hidden");
+      document.getElementById("screen-select").classList.remove("hidden");
+      renderMemberList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Configuração do Canvas de Assinatura
+    const canvas = document.getElementById("sig-canvas");
+    const ctx = canvas.getContext("2d");
+    let isDrawing = false;
+    let hasDrawn = false;
+    let lastPoint = null;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      // Salva desenho atual caso a tela gire/redimensione
+      const tempImg = hasDrawn ? canvas.toDataURL("image/png") : null;
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+
+      canvas.width = Math.floor(rect.width * ratio);
+      canvas.height = Math.floor(rect.height * ratio);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(ratio, ratio);
+
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#0f294a";
+
+      if (tempImg) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = tempImg;
+      }
+    }
+
+    function getCanvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function handleStartDraw(e) {
+      if (e.button && e.button !== 0) return;
+      isDrawing = true;
+      hasDrawn = true;
+      document.getElementById("sig-hint").classList.add("hidden");
+      lastPoint = getCanvasPoint(e);
+      ctx.beginPath();
+      ctx.arc(lastPoint.x, lastPoint.y, 1.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f294a";
+      ctx.fill();
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function handleMoveDraw(e) {
+      if (!isDrawing) return;
+      const pt = getCanvasPoint(e);
+      ctx.beginPath();
+      ctx.moveTo(lastPoint.x, lastPoint.y);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+      lastPoint = pt;
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function handleEndDraw() {
+      isDrawing = false;
+      lastPoint = null;
+    }
+
+    // Suporte unificado para Pointer Events / Mouse / Touch
+    if (window.PointerEvent) {
+      canvas.addEventListener("pointerdown", handleStartDraw);
+      canvas.addEventListener("pointermove", handleMoveDraw);
+      window.addEventListener("pointerup", handleEndDraw);
+      window.addEventListener("pointercancel", handleEndDraw);
+    } else {
+      canvas.addEventListener("mousedown", handleStartDraw);
+      canvas.addEventListener("mousemove", handleMoveDraw);
+      window.addEventListener("mouseup", handleEndDraw);
+      canvas.addEventListener("touchstart", handleStartDraw, { passive: false });
+      canvas.addEventListener("touchmove", handleMoveDraw, { passive: false });
+      canvas.addEventListener("touchend", handleEndDraw);
+    }
+
+    window.addEventListener("resize", () => {
+      if (!document.getElementById("screen-sign").classList.contains("hidden")) {
+        resizeCanvas();
+      }
+    });
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasDrawn = false;
+      document.getElementById("sig-hint").classList.remove("hidden");
+    }
+
+    /**
+     * =========================================================================
+     * 6. HASH SHA-256 E CONFIRMAÇÃO DE ASSINATURA
+     * =========================================================================
+     */
+    async function generateHash(text) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("")
+            .slice(0, 16)
+            .toUpperCase();
+        }
+      } catch (e) {
+        console.warn("Fallback de hash acionado:", e);
+      }
+      // Fallback determinístico caso crypto.subtle não esteja disponível (ex: http sem localhost)
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      const hex1 = (h1 >>> 0).toString(16).padStart(8, "0");
+      const hex2 = (h2 >>> 0).toString(16).padStart(8, "0");
+      return (hex1 + hex2).toUpperCase();
+    }
+
+    async function confirmSignature() {
+      if (!currentMember) return;
+      if (!hasDrawn) {
+        showToast("Por favor, desenhe sua assinatura no quadro antes de confirmar.", "warning");
+        return;
+      }
+
+      const nowManaus = new Date().toLocaleString("pt-BR", {
+        timeZone: "America/Manaus",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      const sigDataUrl = canvas.toDataURL("image/png");
+      const hash = await generateHash(`${currentMember.nome}|${nowManaus}|${sigDataUrl.slice(0, 140)}`);
+
+      const sigRecord = {
+        id: currentMember.id,
+        nome: currentMember.nome,
+        cargo: currentMember.cargo,
+        dataHora: nowManaus,
+        hash: hash,
+        sigDataUrl: sigDataUrl
+      };
+
+      lastGeneratedSignature = sigRecord;
+      saveLocalSignature(currentMember.id, sigRecord);
+
+      // Gera e baixa o PDF vetorial via jsPDF
+      const pdfOk = buildAndSavePDF([sigRecord], `Ata_${CONFIG_ATA.numeroAta}_Assinada_${sanitizeFileName(currentMember.nome.split(" ")[0])}.pdf`);
+
+      // Preenche Tela 3 (Confirmação)
+      document.getElementById("preview-sig-img").src = sigDataUrl;
+      document.getElementById("done-user").textContent = `${sigRecord.nome} (${sigRecord.cargo})`;
+      document.getElementById("done-time").textContent = `${sigRecord.dataHora} (AMT)`;
+      document.getElementById("done-hash").textContent = sigRecord.hash;
+
+      const receipt =
+`✅ *ASSINATURA DIGITAL — ${CONFIG_ATA.subtitulo}*
+🏛️ *Conselho Supremo da Irmandade (Manaus/AM)*
+👤 *Membro:* ${sigRecord.nome}
+🎖️ *Cargo:* ${sigRecord.cargo}
+🕒 *Data/Hora (Manaus):* ${sigRecord.dataHora}
+🔐 *Hash SHA-256:* ${sigRecord.hash}
+📄 _PDF oficial vetorial gerado no dispositivo._`;
+
+      document.getElementById("receipt-text").textContent = receipt;
+      document.getElementById("wa-link").href = `https://api.whatsapp.com/send?text=${encodeURIComponent(receipt)}`;
+
+      document.getElementById("screen-sign").classList.add("hidden");
+      document.getElementById("screen-done").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (pdfOk) {
+        showToast("PDF oficial gerado com sucesso!", "success");
+      }
+    }
+
+    function downloadLastPDF() {
+      if (!lastGeneratedSignature) {
+        showToast("Nenhuma assinatura recente encontrada.", "warning");
+        return;
+      }
+      const firstName = sanitizeFileName(lastGeneratedSignature.nome.split(" ")[0]);
+      buildAndSavePDF([lastGeneratedSignature], `Ata_${CONFIG_ATA.numeroAta}_Assinada_${firstName}.pdf`);
+      showToast("Download do PDF iniciado novamente.", "info");
+    }
+
+    function copyReceipt() {
+      const text = document.getElementById("receipt-text").textContent;
+      // Usa execCommand('copy') como método principal seguro para iframes/mobile
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast("Recibo copiado! Agora é só colar no WhatsApp.", "success");
+      } catch (err) {
+        showToast("Não foi possível copiar automaticamente. Selecione o texto acima.", "warning");
+      }
+      document.body.removeChild(temp);
+    }
+
+    /**
+     * =========================================================================
+     * 7. MOTOR DE GERAÇÃO DE PDF VETORIAL COM jsPDF (100% À PROVA DE CORTES)
+     * =========================================================================
+     * @param {Array} signaturesList - Array de objetos { nome, cargo, dataHora, hash, sigDataUrl? }
+     * @param {String} filename - Nome do arquivo PDF a ser salvo
+     */
+    function buildAndSavePDF(signaturesList, filename) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Biblioteca jsPDF não carregada. Use o botão Imprimir como alternativa.", "error");
+        return false;
+      }
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+
+        const pageW = doc.internal.pageSize.getWidth();   // 210mm
+        const pageH = doc.internal.pageSize.getHeight();  // 297mm
+        const marginX = 18;
+        const contentW = pageW - marginX * 2;             // 174mm
+        const topLimit = 22;
+        const bottomLimit = pageH - 22;                   // 275mm (espaço garantido para rodapé)
+
+        let y = topLimit;
+
+        // Desenha moldura institucional elegante em cada página
+        function drawPageChrome(isFirstPage) {
+          // Moldura fina externa
+          doc.setDrawColor(203, 213, 225);
+          doc.setLineWidth(0.35);
+          doc.rect(10, 10, pageW - 20, pageH - 20);
+
+          if (isFirstPage) {
+            // Barra superior azul-marinho
+            doc.setFillColor(15, 41, 74); // #0f294a
+            doc.rect(10, 10, pageW - 20, 22, "F");
+
+            // Linha dourada institucional
+            doc.setFillColor(201, 151, 44); // #c9972c
+            doc.rect(10, 32, pageW - 20, 1.6, "F");
+
+            // Título e Subtítulo no cabeçalho
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(12.5);
+            doc.text(CONFIG_ATA.titulo, pageW / 2, 19.5, { align: "center" });
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(246, 235, 210);
+            doc.text(CONFIG_ATA.subtitulo, pageW / 2, 26.5, { align: "center" });
+          } else {
+            // Cabeçalho discreto nas páginas seguintes
+            doc.setFillColor(15, 41, 74);
+            doc.rect(10, 10, pageW - 20, 2.2, "F");
+            doc.setFillColor(201, 151, 44);
+            doc.rect(10, 12.2, pageW - 20, 0.7, "F");
+          }
+        }
+
+        // Controle rigoroso de quebra de página (impede títulos órfãos e cortes)
+        function checkPageBreak(neededHeight) {
+          if (y + neededHeight > bottomLimit) {
+            doc.addPage();
+            drawPageChrome(false);
+            y = 22;
+          }
+        }
+
+        // Inicia Página 1
+        drawPageChrome(true);
+        y = 40;
+
+        // Caixa de Metadados (cinza claro institucional)
+        const membrosStr = CONFIG_ATA.membros.map((m) => `${m.nome} (${m.cargo})`).join("; ");
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.8);
+        const metaLinesData = doc.splitTextToSize(`Data e Horário: ${CONFIG_ATA.dataHorario}`, contentW - 8);
+        const metaLinesLocal = doc.splitTextToSize(`Local: ${CONFIG_ATA.local}`, contentW - 8);
+        const metaLinesMembros = doc.splitTextToSize(`Membros Presentes: ${membrosStr}.`, contentW - 8);
+
+        const metaTotalLines = metaLinesData.length + metaLinesLocal.length + metaLinesMembros.length;
+        const metaBoxH = metaTotalLines * 4.4 + 7;
+
+        doc.setFillColor(241, 245, 249);
+        doc.setDrawColor(203, 213, 225);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(marginX, y, contentW, metaBoxH, 2, 2, "FD");
+
+        let metaY = y + 5.5;
+        doc.setTextColor(30, 41, 59);
+        doc.text(metaLinesData, marginX + 4, metaY);
+        metaY += metaLinesData.length * 4.4 + 0.8;
+        doc.text(metaLinesLocal, marginX + 4, metaY);
+        metaY += metaLinesLocal.length * 4.4 + 0.8;
+        doc.text(metaLinesMembros, marginX + 4, metaY);
+
+        y += metaBoxH + 7;
+
+        // Renderização de cada Cláusula da Ata
+        CONFIG_ATA.clausulas.forEach((cl) => {
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10);
+          const titleLines = doc.splitTextToSize(cl.titulo, contentW);
+
+          // Verifica espaço para Título + ao menos 3 linhas do primeiro parágrafo (evita título órfão)
+          checkPageBreak(titleLines.length * 5 + 18);
+
+          // Título da Cláusula
+          doc.setTextColor(15, 41, 74);
+          doc.text(titleLines, marginX, y);
+          y += titleLines.length * 4.8 + 1;
+
+          // Linha sutil sob o título
+          doc.setDrawColor(201, 151, 44);
+          doc.setLineWidth(0.35);
+          doc.line(marginX, y, marginX + contentW, y);
+          y += 5;
+
+          // Parágrafos em fonte serif clássica (Times)
+          doc.setFont("times", "normal");
+          doc.setFontSize(10.5);
+          doc.setTextColor(26, 32, 44);
+
+          cl.paragrafos.forEach((para) => {
+            const isBullet = para.trim().startsWith("•");
+            const indent = isBullet ? 4 : 0;
+            const lines = doc.splitTextToSize(para, contentW - indent);
+            const lineH = 4.9;
+
+            lines.forEach((line) => {
+              checkPageBreak(lineH + 2);
+              doc.text(line, marginX + indent, y);
+              y += lineH;
+            });
+            y += 2.2;
+          });
+
+          y += 2.5;
+        });
+
+        // =====================================================================
+        // BLOCOS DE ASSINATURA ELETRÔNICA NO FINAL DO DOCUMENTO
+        // =====================================================================
+        y += 4;
+        signaturesList.forEach((sig) => {
+          const hasImage = Boolean(sig.sigDataUrl);
+          const boxHeight = hasImage ? 54 : 32;
+
+          // Garante que o bloco inteiro caiba na página (mínimo 58mm se houver rubrica)
+          checkPageBreak(hasImage ? 58 : 36);
+
+          // Caixa oficial da Assinatura
+          doc.setFillColor(248, 250, 252);
+          doc.setDrawColor(15, 41, 74);
+          doc.setLineWidth(0.45);
+          doc.roundedRect(marginX, y, contentW, boxHeight, 2.5, 2.5, "FD");
+
+          // Barra lateral dourada
+          doc.setFillColor(201, 151, 44);
+          doc.rect(marginX, y, 2.2, boxHeight, "F");
+
+          // Selo verde de status
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8.5);
+          doc.setTextColor(22, 101, 52);
+          doc.text("ASSINATURA ELETRONICA REGISTRADA", marginX + 6, y + 6.5);
+
+          let textStartY = y + 12.5;
+
+          // Se houver imagem PNG da rubrica manuscrita, renderiza com proporção limpa
+          if (hasImage) {
+            try {
+              doc.addImage(sig.sigDataUrl, "PNG", marginX + 6, y + 9, 54, 20);
+            } catch (imgErr) {
+              console.warn("Erro ao inserir imagem da assinatura:", imgErr);
+            }
+            doc.setDrawColor(148, 163, 184);
+            doc.setLineWidth(0.25);
+            doc.line(marginX + 6, y + 30.5, marginX + 75, y + 30.5);
+            textStartY = y + 35.5;
+          }
+
+          // Dados do assinante e Hash SHA-256
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(9.5);
+          doc.setTextColor(15, 41, 74);
+          doc.text(`${sig.nome} — ${sig.cargo}`, marginX + 6, textStartY);
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8.5);
+          doc.setTextColor(71, 85, 105);
+          doc.text(`Data/Hora (Manaus/AM): ${sig.dataHora}`, marginX + 6, textStartY + 5);
+
+          doc.setFont("courier", "bold");
+          doc.setFontSize(8.5);
+          doc.setTextColor(15, 41, 74);
+          doc.text(`Hash SHA-256: ${sig.hash}`, marginX + 6, textStartY + 10);
+
+          y += boxHeight + 6;
+        });
+
+        // =====================================================================
+        // RODAPÉ COM NUMERAÇÃO EM TODAS AS PÁGINAS ("Página X de Y")
+        // =====================================================================
+        const totalPages = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= totalPages; i++) {
+          doc.setPage(i);
+          doc.setDrawColor(203, 213, 225);
+          doc.setLineWidth(0.25);
+          doc.line(marginX, pageH - 16.5, pageW - marginX, pageH - 16.5);
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8);
+          doc.setTextColor(100, 116, 139);
+          doc.text(
+            `Página ${i} de ${totalPages}  •  Conselho Supremo da Irmandade — Manaus/AM`,
+            pageW / 2,
+            pageH - 12.5,
+            { align: "center" }
+          );
+        }
+
+        doc.save(filename);
+        return true;
+      } catch (err) {
+        console.error("Erro ao gerar PDF:", err);
+        showToast("Erro ao gerar PDF. Tente novamente ou use o botão Imprimir.", "error");
+        return false;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. PAINEL DE AUDITORIA DE QUÓRUM E PDF CONSOLIDADO (3 ASSINATURAS)
+     * =========================================================================
+     */
+    function checkReceipts() {
+      const raw = document.getElementById("audit-input").value || "";
+      const out = document.getElementById("audit-results");
+      const quorumBox = document.getElementById("quorum-box");
+      const quorumLabel = document.getElementById("quorum-label");
+      const quorumBar = document.getElementById("quorum-bar");
+
+      out.innerHTML = "";
+      lastAuditValidated = {};
+
+      // Separa por blocos ou analisa proximidade de nome + hash hex de 16 caracteres
+      let validatedCount = 0;
+
+      CONFIG_ATA.membros.forEach((m) => {
+        // Busca o nome do membro no texto colado
+        const escapedName = m.nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const nameRegex = new RegExp(escapedName, "i");
+        const matchName = raw.match(nameRegex);
+
+        let foundHash = null;
+        let foundTime = "Validado via WhatsApp";
+
+        if (matchName) {
+          // Extrai uma janela de 320 caracteres após o nome do membro para capturar seu Hash e Data/Hora
+          const startIdx = matchName.index;
+          const snippet = raw.slice(startIdx, startIdx + 320);
+
+          const hashMatch = snippet.match(/\b([A-F0-9]{16})\b/i);
+          if (hashMatch) {
+            foundHash = hashMatch[1].toUpperCase();
+          }
+
+          const timeMatch = snippet.match(/(\d{2}\/\d{2}\/\d{4}[,\s]+\d{2}:\d{2}(?::\d{2})?)/);
+          if (timeMatch) {
+            foundTime = timeMatch[1];
+          }
+        }
+
+        // Fallback: se o membro assinou localmente neste mesmo dispositivo e não colou o recibo
+        if (!foundHash && localSignatures[m.id]) {
+          foundHash = localSignatures[m.id].hash;
+          foundTime = localSignatures[m.id].dataHora + " (local)";
+        }
+
+        const isValid = Boolean(foundHash);
+        if (isValid) {
+          validatedCount++;
+          lastAuditValidated[m.id] = {
+            id: m.id,
+            nome: m.nome,
+            cargo: m.cargo,
+            dataHora: foundTime,
+            hash: foundHash,
+            sigDataUrl: localSignatures[m.id] ? localSignatures[m.id].sigDataUrl : null
+          };
+        }
+
+        const item = document.createElement("div");
+        item.className = `p-3 rounded-xl border text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+          isValid
+            ? "bg-emerald-50/70 border-emerald-200 text-emerald-900"
+            : "bg-red-50/60 border-red-200 text-red-900"
+        }`;
+
+        item.innerHTML = `
+          <div>
+            <div class="font-bold">${isValid ? "✅" : "⏳"} ${escapeHtml(m.nome)}</div>
+            <div class="text-[11px] opacity-80">${escapeHtml(m.cargo)} ${isValid ? `• ${escapeHtml(foundTime)}` : "• Aguardando recibo com Hash"}</div>
+          </div>
+          ${
+            isValid
+              ? `<span class="font-mono text-[11px] font-bold bg-white border border-emerald-300 text-emerald-800 px-2.5 py-1 rounded-lg self-start sm:self-center">Hash: ${foundHash}</span>`
+              : `<span class="text-[11px] font-semibold bg-white border border-red-200 text-red-700 px-2.5 py-1 rounded-lg self-start sm:self-center">Pendente</span>`
+          }
+        `;
+        out.appendChild(item);
+      });
+
+      // Atualiza barra de progresso do quórum
+      const total = CONFIG_ATA.membros.length;
+      const pct = Math.round((validatedCount / total) * 100);
+      quorumBox.classList.remove("hidden");
+      quorumBar.style.width = `${pct}%`;
+      quorumLabel.textContent =
+        validatedCount === total
+          ? `${validatedCount}/${total} — Quórum Pleno Atingido! 🎉`
+          : `${validatedCount}/${total} Assinaturas Validadas`;
+
+      showToast(
+        validatedCount === total
+          ? "Quórum Pleno (3/3) validado! Pronto para gerar o PDF Consolidado."
+          : `${validatedCount} de ${total} assinaturas validadas.`,
+        validatedCount === total ? "success" : "info"
+      );
+    }
+
+    function generateConsolidatedPDF() {
+      // Executa a validação antes para garantir dados atualizados
+      checkReceipts();
+
+      const sigsArray = CONFIG_ATA.membros.map((m) => {
+        if (lastAuditValidated[m.id]) {
+          return lastAuditValidated[m.id];
+        }
+        return {
+          id: m.id,
+          nome: m.nome,
+          cargo: m.cargo,
+          dataHora: "Pendente de assinatura",
+          hash: "AGUARDANDO_VALIDACAO",
+          sigDataUrl: null
+        };
+      });
+
+      const ok = buildAndSavePDF(sigsArray, `Ata_${CONFIG_ATA.numeroAta}_Consolidada_Conselho.pdf`);
+      if (ok) {
+        showToast("PDF Consolidado com os 3 blocos de assinatura gerado!", "success");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. INICIALIZAÇÃO DO PORTAL
+     * =========================================================================
+     */
+    window.onload = function () {
+      renderHeader();
+      renderMemberList();
+      renderAtaDocument();
+    };
+  </script>
+</body>
+</html>
