@@ -3,17 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Assinatura Eletrônica — Conselho Supremo da Irmandade (Quórum 3/3)</title>
+  <title>Portal de Assinatura Eletrônica — Ata Nº 002/2026 | Conselho Supremo da Irmandade</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- jsPDF Vetorial via CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
@@ -45,40 +40,19 @@
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-
-    .ata-document {
-      font-family: Georgia, "Times New Roman", serif;
-    }
-
-    .signature-pad-container {
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-up {
-      animation: fadeSlideUp 0.25s ease-out forwards;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .spinner {
-      animation: spin 0.9s linear infinite;
-    }
+    .ata-document { font-family: Georgia, "Times New Roman", serif; }
+    .signature-pad-container { touch-action: none; user-select: none; -webkit-user-select: none; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-up { animation: fadeSlideUp 0.25s ease-out forwards; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { animation: spin 0.9s linear infinite; }
   </style>
 </head>
 <body class="min-h-screen pb-12">
 
-  <!-- CONTAINER DE TOASTS (Substitui alert) -->
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
-  <!-- MODAL DE CONFIRMAÇÃO (Substitui confirm) -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 animate-fade-up">
       <div class="flex items-center gap-3 mb-3">
         <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold">⚖️</div>
@@ -92,49 +66,40 @@
     </div>
   </div>
 
-  <!-- OVERLAY DE CARREGAMENTO -->
-  <div id="loading-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+  <div id="loading-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl px-6 py-5 max-w-xs w-full text-center border border-slate-200 animate-fade-up">
       <div class="w-10 h-10 border-4 border-slate-200 border-t-navy rounded-full spinner mx-auto mb-3"></div>
-      <p id="loading-text" class="text-sm font-bold text-navy">Registrando assinatura no cartório digital...</p>
+      <p id="loading-text" class="text-sm font-bold text-navy">Registrando manifestação e assinatura...</p>
       <p class="text-xs text-slate-500 mt-1">Aguarde um instante, por favor.</p>
     </div>
   </div>
 
-  <!-- CONTAINER PRINCIPAL -->
   <div class="max-w-3xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
 
-    <!-- BANNER DE MODO DEMONSTRAÇÃO LOCAL (Exibido automaticamente se APPS_SCRIPT_URL for placeholder) -->
-    <div id="demo-banner" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-900 rounded-2xl p-3.5 sm:p-4 mb-4 shadow-xs animate-fade-up">
+    <div id="demo-banner" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-900 rounded-2xl p-3.5 sm:p-4 mb-4 shadow-sm animate-fade-up">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="text-xs sm:text-sm leading-snug">
           <strong class="block text-amber-950 mb-0.5">⚠️ Modo Demonstração Local Ativo</strong>
-          Cole a URL do Google Apps Script na constante <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-[11px]">APPS_SCRIPT_URL</code> do <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-[11px]">index.html</code> para ativar o banco compartilhado na nuvem.
+          Configure a URL real do Web App na constante <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-[11px]">APPS_SCRIPT_URL</code> do <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-[11px]">index.html</code> para sincronizar na nuvem.
         </div>
         <button type="button" onclick="confirmResetDemo()"
-          class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 transition shadow-xs">
+          class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 transition shadow-sm">
           🗑️ Limpar Teste Local
         </button>
       </div>
     </div>
 
-    <!-- CABEÇALHO INSTITUCIONAL COM BRASÃO SVG -->
     <header class="bg-gradient-to-br from-navy via-[#1e4375] to-royal text-white rounded-2xl p-5 sm:p-6 shadow-lg border-b-4 border-gold mb-5 text-center relative overflow-hidden">
       <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/5 pointer-events-none"></div>
       <div class="absolute -bottom-12 -left-10 w-40 h-40 rounded-full bg-gold/10 pointer-events-none"></div>
-
-      <!-- Brasão SVG: Escudo Azul-Marinho/Dourado + Coroa + Balança + Encontro das Águas -->
       <div class="flex justify-center mb-3">
         <svg width="70" height="74" viewBox="0 0 120 128" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md">
           <path d="M36 22 L32 10 L46 16 L60 6 L74 16 L88 10 L84 22 Z" fill="#d69e2e" stroke="#fefcbf" stroke-width="1.5" stroke-linejoin="round"/>
           <circle cx="60" cy="5" r="2.5" fill="#fefcbf"/>
           <circle cx="32" cy="9" r="2" fill="#fefcbf"/>
           <circle cx="88" cy="9" r="2" fill="#fefcbf"/>
-
           <path d="M22 26 H98 V66 C98 94 60 118 60 118 C60 118 22 94 22 66 Z" fill="#1a365d" stroke="#d69e2e" stroke-width="4.5"/>
           <path d="M27 31 H93 V65 C93 89 60 111 60 111 C60 111 27 89 27 65 Z" fill="none" stroke="#fefcbf" stroke-width="1" opacity="0.45"/>
-
-          <!-- Balança -->
           <line x1="60" y1="36" x2="60" y2="66" stroke="#d69e2e" stroke-width="2.5" stroke-linecap="round"/>
           <line x1="40" y1="43" x2="80" y2="43" stroke="#d69e2e" stroke-width="2.5" stroke-linecap="round"/>
           <path d="M40 43 L34 55 H46 Z" fill="none" stroke="#fefcbf" stroke-width="1.6"/>
@@ -142,8 +107,6 @@
           <path d="M80 43 L74 55 H86 Z" fill="none" stroke="#fefcbf" stroke-width="1.6"/>
           <path d="M73 55 Q80 60 87 55 Z" fill="#d69e2e"/>
           <rect x="53" y="65" width="14" height="3" rx="1.5" fill="#d69e2e"/>
-
-          <!-- Encontro das Águas -->
           <clipPath id="shield-clip">
             <path d="M25 28 H95 V66 C95 92 60 114 60 114 C60 114 25 92 25 66 Z"/>
           </clipPath>
@@ -154,28 +117,22 @@
           </g>
         </svg>
       </div>
-
-      <h1 id="header-title" class="text-lg sm:text-xl font-extrabold tracking-wide uppercase">
+      <h1 class="text-lg sm:text-xl font-extrabold tracking-wide uppercase">
         Conselho Supremo da Irmandade — Manaus/AM
       </h1>
-      <p id="header-subtitle" class="text-xs sm:text-sm text-blue-100 mt-1 font-medium">
-        Portal de Assinatura Eletrônica • Quórum Obrigatório 3/3
+      <p class="text-xs sm:text-sm text-blue-100 mt-1 font-medium">
+        Ata Extraordinária de Cancelamento Nº 002/2026 • Manifestações e Quórum 3/3
       </p>
     </header>
 
-    <!-- =================================================================== -->
-    <!-- TELA 1: PAINEL DE QUÓRUM AO VIVO + DOCUMENTO ÚNICO + MEMBROS        -->
-    <!-- =================================================================== -->
     <section id="screen-home" class="space-y-5 animate-fade-up">
-
-      <!-- PAINEL DE QUÓRUM AO VIVO -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-navy bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full mb-1">
-              Cartório Digital • Quórum Ao Vivo
+              Cartório Digital • Ata Nº 002/2026
             </span>
-            <h2 class="text-base sm:text-lg font-extrabold text-navy">Progresso das Assinaturas</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-navy">Manifestações e Assinaturas</h2>
           </div>
           <button type="button" id="btn-refresh" onclick="fetchQuorumStatus(true)"
             class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-navy hover:bg-slate-200 border border-slate-200 transition active:scale-95">
@@ -183,7 +140,6 @@
           </button>
         </div>
 
-        <!-- Barra de Progresso -->
         <div class="mb-4">
           <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1.5">
             <span id="quorum-status-text" class="text-slate-700">Carregando quórum...</span>
@@ -194,44 +150,36 @@
           </div>
         </div>
 
-        <!-- Cards dos 3 Membros -->
         <p class="text-xs sm:text-sm text-slate-600 mb-3">
-          Selecione o seu nome abaixo para ler a <strong>Ata Nº 001/2026</strong> e registrar sua rubrica definitiva:
+          Selecione seu nome para registrar sua <strong>manifestação formal</strong> na <strong>Ata Nº 002/2026</strong> e lançar sua rubrica definitiva:
         </p>
         <div id="member-cards" class="grid gap-3"></div>
       </div>
 
-      <!-- CARD DO DOCUMENTO ÚNICO (TRAVA DE QUÓRUM 3/3) -->
       <div id="pdf-lock-card" class="rounded-2xl shadow-sm border-2 p-5 sm:p-6 transition-all bg-slate-50 border-slate-300">
         <div class="flex items-start gap-3.5 mb-4">
-          <div id="pdf-lock-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-slate-200 text-slate-600">
-            🔒
-          </div>
+          <div id="pdf-lock-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-slate-200 text-slate-600">🔒</div>
           <div>
-            <h3 id="pdf-lock-title" class="text-base sm:text-lg font-extrabold text-navy">
-              Documento Único Bloqueado
-            </h3>
+            <h3 id="pdf-lock-title" class="text-base sm:text-lg font-extrabold text-navy">Documento Único Bloqueado</h3>
             <p id="pdf-lock-desc" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              A Ata Oficial consolidada com as 3 rubricas manuscritas será liberada automaticamente assim que todos os conselheiros assinarem.
+              A Ata Oficial Nº 002/2026 consolidada com todas as manifestações e as 3 rubricas manuscritas será liberada assim que todos assinarem.
             </p>
           </div>
         </div>
-
         <button type="button" id="btn-download-official-pdf" disabled onclick="generateConsolidatedPDF()"
           class="w-full py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-slate-300 text-slate-500 cursor-not-allowed">
           🔒 PDF Oficial Bloqueado — Aguardando Quórum Completo (0/3)
         </button>
       </div>
 
-      <!-- PRÉVIA COLAPSÁVEL DA ATA NA TELA INICIAL -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-        <details class="group">
+        <details class="group" open>
           <summary class="flex items-center justify-between p-4 sm:p-5 cursor-pointer select-none list-none hover:bg-slate-50 transition">
             <div class="flex items-center gap-2.5">
               <span class="text-lg">📜</span>
               <div>
-                <h3 class="text-sm sm:text-base font-bold text-navy">Consultar Texto Integral da Ata Nº 001/2026</h3>
-                <p class="text-xs text-slate-500">Toque para expandir e conferir todas as 6 cláusulas</p>
+                <h3 class="text-sm sm:text-base font-bold text-navy">Texto Integral da Ata Nº 002/2026 (Ao Vivo)</h3>
+                <p class="text-xs text-slate-500">Atualiza automaticamente conforme as manifestações são protocoladas</p>
               </div>
             </div>
             <span class="text-slate-400 font-bold transition-transform group-open:rotate-180">▼</span>
@@ -241,18 +189,14 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- TELA 2: LEITURA E ASSINATURA DO MEMBRO SELECIONADO                  -->
-    <!-- =================================================================== -->
     <section id="screen-sign" class="hidden space-y-5 animate-fade-up">
-
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-gold bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full mb-1">
-              Assinatura Eletrônica
+              Protocolo de Manifestação & Assinatura
             </span>
-            <h2 class="text-base sm:text-lg font-extrabold text-navy">Confira a Ata e Lance sua Rubrica</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-navy">Leia a Ata, Manifeste-se e Assine</h2>
             <p class="text-xs text-slate-500 mt-0.5">
               Assinando como: <strong id="sign-member-name" class="text-navy"></strong> (<span id="sign-member-role"></span>)
             </p>
@@ -263,11 +207,24 @@
           </button>
         </div>
 
-        <!-- Documento da Ata -->
+        <div id="relator-warning" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm leading-snug"></div>
         <div id="ata-sign-content" class="ata-document bg-[#fcfcfd] border border-slate-300 rounded-xl p-4 sm:p-5 max-h-[340px] overflow-y-auto shadow-inner"></div>
       </div>
 
-      <!-- Quadro de Assinatura Manuscrita -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-6">
+        <label for="manifestacao-input" id="manifestacao-label" class="block text-sm sm:text-base font-bold text-navy mb-1.5">
+          📝 Sua Manifestação Formal
+        </label>
+        <p id="manifestacao-helper" class="text-xs text-slate-500 mb-3"></p>
+        <textarea id="manifestacao-input" rows="5" maxlength="2000"
+          class="w-full rounded-xl border-2 border-slate-300 focus:border-royal focus:outline-none p-3.5 text-sm text-slate-800 bg-slate-50 focus:bg-white transition resize-y"
+          placeholder="Escreva sua manifestação aqui..."></textarea>
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+          <span>Este texto será gravado permanentemente na Cláusula 6 da Ata e no PDF oficial.</span>
+          <span id="manifestacao-count">0/2000</span>
+        </div>
+      </div>
+
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-6">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm sm:text-base font-bold text-navy flex items-center gap-2">
@@ -286,60 +243,57 @@
           </div>
         </div>
 
-        <!-- Checkbox de Confirmação Solene -->
         <label class="flex items-start gap-3 p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 cursor-pointer mb-4">
           <input id="solemn-checkbox" type="checkbox" class="mt-0.5 w-5 h-5 rounded border-slate-300 text-navy focus:ring-royal shrink-0" />
-          <span id="solemn-label" class="text-xs sm:text-sm text-slate-700 leading-snug">
-            Declaro que sou [Nome do Membro], li integralmente a Ata Nº 001/2026 e autorizo o registro definitivo da minha assinatura eletrônica.
-          </span>
+          <span id="solemn-label" class="text-xs sm:text-sm text-slate-700 leading-snug"></span>
         </label>
 
         <button type="button" id="btn-submit-signature" onclick="submitSignature()"
           class="w-full py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-navy to-royal hover:opacity-95 shadow-md transition active:scale-[0.99]">
-          🖋️ Confirmar e Registrar Assinatura Definitiva
+          🖋️ Protocolar Manifestação e Registrar Assinatura
         </button>
 
         <button type="button" onclick="goHome()"
           class="w-full mt-3 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 border border-slate-300 hover:bg-slate-50 transition">
-          ← Cancelar e Voltar ao Painel de Quórum
+          ← Cancelar e Voltar ao Painel
         </button>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- TELA 3: CONFIRMAÇÃO PÓS-ASSINATURA                                  -->
-    <!-- =================================================================== -->
     <section id="screen-done" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-5 animate-fade-up">
       <div id="done-banner" class="rounded-xl p-4 text-center border">
         <div id="done-icon" class="text-3xl mb-1">✅</div>
-        <h2 id="done-title" class="text-base sm:text-lg font-extrabold">Assinatura Registrada!</h2>
+        <h2 id="done-title" class="text-base sm:text-lg font-extrabold">Manifestação e Assinatura Registradas!</h2>
         <p id="done-subtitle" class="text-xs sm:text-sm mt-1"></p>
       </div>
 
-      <!-- Resumo da Assinatura Registrada -->
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
-        <div class="bg-white border border-slate-200 rounded-lg p-2 w-44 h-16 flex items-center justify-center shrink-0">
-          <img id="done-sig-img" src="" alt="Sua assinatura" class="max-h-full max-w-full object-contain" />
-        </div>
-        <div class="text-xs sm:text-sm text-slate-700 text-center sm:text-left space-y-1">
-          <div><strong>Conselheiro:</strong> <span id="done-name" class="text-navy font-bold"></span></div>
-          <div><strong>Data/Hora (Manaus):</strong> <span id="done-time"></span></div>
-          <div>
-            <strong>Hash Individual:</strong>
-            <span id="done-hash" class="font-mono text-xs bg-navy text-goldLight px-2 py-0.5 rounded font-bold"></span>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <div class="bg-white border border-slate-200 rounded-lg p-2 w-44 h-16 flex items-center justify-center shrink-0">
+            <img id="done-sig-img" src="" alt="Sua assinatura" class="max-h-full max-w-full object-contain" />
           </div>
+          <div class="text-xs sm:text-sm text-slate-700 text-center sm:text-left space-y-1">
+            <div><strong>Conselheiro:</strong> <span id="done-name" class="text-navy font-bold"></span></div>
+            <div><strong>Data/Hora (Manaus):</strong> <span id="done-time"></span></div>
+            <div>
+              <strong>Hash Individual:</strong>
+              <span id="done-hash" class="font-mono text-xs bg-navy text-goldLight px-2 py-0.5 rounded font-bold"></span>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 pt-3">
+          <div class="text-xs font-bold text-navy uppercase tracking-wide mb-1">Manifestação Protocolada:</div>
+          <p id="done-manifestacao" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line italic"></p>
         </div>
       </div>
 
-      <!-- Botão de Download Imediato (Só aparece se atingiu 3/3) -->
       <div id="done-pdf-box" class="hidden">
         <button type="button" onclick="generateConsolidatedPDF()"
           class="w-full py-4 px-5 rounded-xl font-extrabold text-sm sm:text-base text-white bg-gradient-to-r from-emerald-600 to-teal-700 hover:opacity-95 shadow-md transition">
-          📜 Baixar Ata Única Oficial Assinada (PDF — 3/3)
+          📜 Baixar Ata Nº 002/2026 Oficial Encerrada (PDF — 3/3)
         </button>
       </div>
 
-      <!-- Botão WhatsApp -->
       <a id="done-wa-link" href="#" target="_blank" rel="noopener"
         class="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base text-white bg-whatsapp hover:bg-whatsappDark shadow-sm transition text-center">
         📲 Avisar no WhatsApp ("É o grupo")
@@ -352,92 +306,93 @@
     </section>
 
     <footer class="text-center text-xs text-slate-400 mt-6">
-      Conselho Supremo da Irmandade — Manaus/AM • Cartório Digital (Quórum 3/3)
+      Conselho Supremo da Irmandade — Manaus/AM • Cartório Digital (Ata Nº 002/2026 • Quórum 3/3)
     </footer>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- LÓGICA JAVASCRIPT COMPLETA                                            -->
-  <!-- ===================================================================== -->
   <script>
-    /**
-     * =========================================================================
-     * 1. CONFIGURAÇÃO DA INTEGRAÇÃO COM GOOGLE APPS SCRIPT (EDITE AQUI)
-     * =========================================================================
-     */
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxEsFg88gGZxST0FmQDSJG0nyIkPBrHFn965XN8I7YSJHg2zwEk0oR7FlQXd3zHdYCN/exec';
-    const ATA_ID = 'ATA-001-2026';
+    const ATA_ID = 'ATA-002-2026';
     const PORTAL_PUBLIC_URL = 'https://xaviervx2003.github.io/ata-conselho-irmandade/';
 
-    /**
-     * =========================================================================
-     * 2. CONFIGURAÇÃO CENTRAL DA ATA Nº 001/2026 (EDITÁVEL)
-     * =========================================================================
-     */
     const CONFIG_ATA = {
       titulo: 'CONSELHO SUPREMO DA IRMANDADE — MANAUS/AM',
-      subtitulo: 'ATA DE SESSÃO EXTRAORDINÁRIA Nº 001/2026',
-      dataHorario: '15 de dezembro de 2026, das 22h15 às 22h56 (Horário de Manaus/AM)',
-      local: 'Plenário Virtual Oficial ("É o grupo")',
+      subtituloAberto: 'ATA DE SESSÃO EXTRAORDINÁRIA DE CANCELAMENTO Nº 002/2026 (EM ABERTO)',
+      subtituloEncerrado: 'ATA DE SESSÃO EXTRAORDINÁRIA DE CANCELAMENTO Nº 002/2026 (ENCERRADA)',
+      dataHorario: '18 de dezembro de 2026, a partir das 18h55 até às 19h19 (Horário de Manaus/AM), permanecendo aberta para manifestações.',
+      local: 'Plenário Virtual Oficial ("É o grupo") e dependências físicas do Manaus Plaza Shopping (onde o Relator já se encontrava).',
       membros: [
-        { id: 'jorge', name: 'Jorge Luiz', role: 'Relator e Tesoureiro' },
-        { id: 'joao', name: 'João Victor da Costa Xavier', role: 'Membro Conselheiro' },
-        { id: 'adiel', name: 'Adiel Campos', role: 'Membro Conselheiro' }
+        {
+          id: 'joao',
+          name: 'João Victor da Costa Xavier',
+          role: 'Membro Conselheiro e Relator',
+          isRelator: true,
+          fieldTitle: 'Considerações Finais e Encerramento do Relator (João Victor da Costa Xavier)',
+          helper: 'Após as manifestações de Jorge Luiz e Adiel Campos, registre suas considerações finais, o encerramento definitivo da Ata e a proposta de remarcação para a próxima data disponível.',
+          placeholder: 'Ex.: Ciente das manifestações protocoladas, declaro encerrada a presente Ata nº 002/2026 e submeto a remarcação da sessão cinematográfica para...'
+        },
+        {
+          id: 'jorge',
+          name: 'Jorge Luiz',
+          role: 'Membro Conselheiro e Tesoureiro',
+          isRelator: false,
+          fieldTitle: 'Manifestação do Conselheiro Jorge Luiz (Membro Conselheiro e Tesoureiro)',
+          helper: 'Registre suas considerações sobre a situação ocorrida, justificativas, esclarecimentos e eventual posicionamento da Tesouraria sobre o ressarcimento de R$ 14,00.',
+          placeholder: 'Escreva aqui sua manifestação formal para constar na Ata nº 002/2026...'
+        },
+        {
+          id: 'adiel',
+          name: 'Adiel Campos',
+          role: 'Membro Conselheiro',
+          isRelator: false,
+          fieldTitle: 'Manifestação do Conselheiro Adiel Campos (Membro Conselheiro)',
+          helper: 'Registre suas considerações sobre a situação ocorrida, justificativas ou esclarecimentos pertinentes ao episódio (inclusive eventual síntese do áudio de 23s precluso).',
+          placeholder: 'Escreva aqui sua manifestação formal para constar na Ata nº 002/2026...'
+        }
       ],
-      clausulas: [
+      clausulasFixas: [
         {
-          titulo: '1. ABERTURA DA SESSÃO',
+          titulo: '1. ABERTURA E CUMPRIMENTO DO DEVER PELO RELATOR',
           paragrafos: [
-            'Às 22h15 do dia 15 de dezembro de 2026, o relator Jorge Luiz convocou extraordinariamente o Conselho dos Três para deliberar sobre a programação cinematográfica da irmandade, com imediata abertura de diálogo confirmada pelos membros Adiel Campos e João Victor da Costa Xavier.'
+            'Às 18h55 do dia 18 de dezembro de 2026, o relator João Victor da Costa Xavier declarou aberta a presente Sessão Extraordinária diretamente das dependências físicas do Manaus Plaza Shopping, honrando integralmente, em tempo e lugar, o compromisso solenemente firmado por unanimidade pelo Conselho dos Três na Ata nº 001/2026.'
           ]
         },
         {
-          titulo: '2. PRESTAÇÃO DE CONTAS E QUITAÇÃO DE DÉBITOS (TESOURARIA)',
+          titulo: '2. DA FALHA GRAVE DE COMUNICAÇÃO E QUEBRA DE COMPROMETIMENTO',
           paragrafos: [
-            'O conselheiro João Victor da Costa Xavier solicitou a chave PIX do tesoureiro Jorge Luiz (Jorgeluizsp07@gmail.com) para regularização de pendência financeira referente ao último domingo: Valor Principal de R$ 60,00 + Juros Moratórios de Praxe de R$ 6,38 = Total Quitado de R$ 66,38. O tesoureiro Jorge Luiz acusou o recebimento integral na mesma data, concedendo plena quitação, agradecendo pela celeridade e registrando a preservação da boa-fé, dos costumes e da honra do Conselho.'
+            'Fica formalmente consignada em ata a omissão prévia de comunicação por parte dos conselheiros Jorge Luiz e Adiel Campos, os quais deixaram de informar, com a devida e exigível antecedência, acerca de sua efetiva presença ou de eventual impedimento no dia e horário solenemente pactuados na sessão anterior.',
+            'Registra-se, outrossim, que às 18h55 o conselheiro Adiel Campos apresentou impedimento tardio sob a alegação de limitação veicular frente às intempéries climáticas ("minha moto não está boa para chuva"). Ato contínuo, às 18h57, o referido conselheiro protocolou defesa oral em formato de áudio com duração de 23 segundos, a qual foi sumariamente indeferida e não reproduzida pelo Relator em virtude da manifesta preclusão temporal ("nem vou escutar, só apareça"). Por fim, consigna-se a omissão logística do conselheiro e tesoureiro Jorge Luiz diante da expressa convocação de resgate emergencial ("pegar ele Jorge"), deixando de empreender diligência apta a restabelecer a viabilidade do encontro.'
           ]
         },
         {
-          titulo: '3. REMARCAÇÃO DA DATA DO EVENTO',
+          titulo: '3. DELIBERAÇÃO E MANIFESTAÇÃO DE INSATISFAÇÃO DO RELATOR',
           paragrafos: [
-            'O membro Adiel Campos comunicou formalmente a impossibilidade de comparecimento em 19/12/2026 em virtude de confraternização corporativa de sua empresa junto aos demais administradores, solicitando o perdão do Conselho e remarcação. Após proposta subsidiária do relator Jorge Luiz (18/12/2026, sexta-feira após o expediente comercial, ou 20/12/2026, domingo após as 20h), ficou acordada por unanimidade a nova data de 18/12/2026 (sexta-feira), após o horário comercial.'
+            'Diante do cenário fático exposto, o relator João Victor da Costa Xavier deixou expressamente consignado em ata seu profundo descontentamento e frustração moral frente à flagrante assimetria de comprometimento demonstrada pelos demais integrantes do Conselho.',
+            'O Relator ressaltou que, mesmo sob condições climáticas adversas, enfrentou a chuva e realizou integralmente o deslocamento até o Manaus Plaza Shopping com o propósito exclusivo de cumprir sua palavra e preservar a seriedade das deliberações colegiadas, ao passo que os demais conselheiros incorreram em lamentável ausência de zelo, previsibilidade e reciprocidade para com o quórum e o planejamento oficial da irmandade.'
           ]
         },
         {
-          titulo: '4. ALTERAÇÃO DO LOCAL DA SESSÃO',
+          titulo: '4. DO CANCELAMENTO DA SESSÃO, PREJUÍZO MATERIAL E CONDIÇÕES OPERACIONAIS',
           paragrafos: [
-            'O relator Jorge Luiz propôs a transferência do evento do Manauara Shopping para o Manaus Plaza Shopping, apontando que os filmes em pauta (Duna ou Doom) possuem meia-entrada a R$ 18,24 no Plaza contra R$ 25,00 no Manauara. O conselheiro João Victor da Costa Xavier acompanhou o relator sob dois fundamentos: (i) Responsabilidade Fiscal, com economia direta de R$ 6,76 por ingresso (~27%), verba passível de redirecionamento para pipoca e lanche; e (ii) Estratégia Logística, pois o acesso pela Av. Djalma Batista facilita o deslocamento na saída do expediente e evita o trânsito intenso do Manauara no horário de pico. Adiel Campos manifestou concordância expressa. Deliberação: Aprovado por unanimidade o Manaus Plaza Shopping.'
+            'Fica formalmente registrado o dano material suportado pelo Relator no montante de R$ 14,00 (quatorze reais), referentes aos custos do deslocamento infrutífero até o local pactuado ("tu não vai me fazer pagar 14 reais à toa"), permanecendo o referido valor devidamente consignado neste instrumento para fins de apuração, escrituração e eventual ressarcimento junto à Tesouraria do Conselho.',
+            'Às 19h19, constatada a irreversível ausência de quórum regimental, somada ao esgotamento crítico da bateria do dispositivo móvel do Relator e à precariedade estrutural das áreas de espera do estabelecimento ("não tem onde sentar direito"), o Relator decretou o cancelamento oficial da sessão cinematográfica designada para o dia 18/12/2026, determinando sua retirada imediata das dependências do Manaus Plaza Shopping.'
           ]
         },
         {
-          titulo: '5. REQUERIMENTO DE ACOMPANHANTE, RESSALVAS E CLÁUSULA DE EXCEÇÃO',
+          titulo: '5. DA ABERTURA DE PRAZO PARA MANIFESTAÇÃO DOS CONSELHEIROS E PRÓXIMOS PASSOS',
           paragrafos: [
-            '• Pedido de Adiel Campos: Protocolou requerimento formal solicitando autorização para que sua estimada namorada participe da sessão de 18/12/2026.',
-            '• Voto de João Victor da Costa Xavier: Deferiu sem óbices para a presente ocasião, consignando expressa recomendação em ata para que o requerente pondere solicitações análogas em eventos vindouros, preservando futuras reuniões exclusivas da irmandade.',
-            '• Voto do Relator Jorge Luiz: Acolheu integralmente o pedido para esta sessão, ressaltando que as futuras reuniões e eventos do Conselho deverão ser única e exclusivamente destinados aos membros oficiais, não devendo esta concessão excepcional ser interpretada como nova regra ("Ensina-se, Cumpra-se").',
-            '• Manifestação Final e Cláusula de Exceção (Adiel Campos): Declarou plena compreensão e compromisso em reservar os próximos eventos exclusivamente aos integrantes oficiais, solicitando o registro da Cláusula de Exceção para que, em ocasiões especiais nas quais a presença de sua namorada seja necessária ou de seu particular interesse, sua participação possa ser novamente submetida à apreciação cordial do Conselho, sem caráter de exigência.'
-          ]
-        },
-        {
-          titulo: '6. CONSOLIDAÇÃO FINAL E ENCERRAMENTO',
-          paragrafos: [
-            'Restam oficialmente acordados por unanimidade: (a) Data: 18/12/2026 após o horário comercial; (b) Local: Manaus Plaza Shopping; e (c) Acompanhante: Deferida excepcionalmente para esta data com registro das ressalvas e da cláusula de exceção. Nada mais havendo a tratar, o relator encerrou a sessão às 22h56.'
+            'Em estrita observância ao contraditório, à ampla defesa e às boas práticas do Conselho dos Três, declara-se a presente Ata oficialmente EM ABERTO, facultando-se aos conselheiros Jorge Luiz e Adiel Campos o registro, nos campos reservados abaixo deste instrumento, de suas considerações sobre a situação ocorrida, justificativas, pensamentos ou demais esclarecimentos pertinentes ao episódio.',
+            'Após a devida colheita das manifestações dos membros faltosos, o relator João Victor da Costa Xavier procederá com as considerações finais e o encerramento definitivo desta Ata com as brevidades que o caso requer, oportunidade em que será submetida à deliberação a remarcação oficial do evento cinematográfico para a próxima data vigente disponível.'
           ]
         }
       ]
     };
 
-    // Estado Global
-    const DEMO_STORAGE_KEY = 'conselho_irmandade_demo_sigs_v3';
+    const DEMO_STORAGE_KEY = 'conselho_irmandade_demo_ata002_v1';
     const isCloudMode = APPS_SCRIPT_URL.startsWith('https://script.google.com/');
-    let signaturesMap = {}; // { jorge: {...}, joao: {...}, adiel: {...} }
+    let signaturesMap = {};
     let selectedMember = null;
 
-    /**
-     * =========================================================================
-     * 3. UTILITÁRIOS DE UI (TOAST, MODAL, LOADING, ESCAPE HTML)
-     * =========================================================================
-     */
     function escapeHtml(text) {
       const div = document.createElement('div');
       div.textContent = text == null ? '' : String(text);
@@ -456,7 +411,6 @@
       toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold text-center animate-fade-up ${colors[type] || colors.info}`;
       toast.textContent = message;
       container.appendChild(toast);
-
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transition = 'opacity 0.3s ease';
@@ -470,181 +424,86 @@
       document.getElementById('confirm-message').textContent = message;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-
-      const close = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      };
-
+      const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
       document.getElementById('confirm-cancel').onclick = close;
-      document.getElementById('confirm-ok').onclick = () => {
-        close();
-        if (typeof onConfirm === 'function') onConfirm();
-      };
+      document.getElementById('confirm-ok').onclick = () => { close(); if (typeof onConfirm === 'function') onConfirm(); };
     }
 
-    function setLoading(show, text = 'Registrando assinatura no cartório digital...') {
+    function setLoading(show, text = 'Registrando manifestação e assinatura...') {
       const el = document.getElementById('loading-overlay');
       document.getElementById('loading-text').textContent = text;
-      if (show) {
-        el.classList.remove('hidden');
-        el.classList.add('flex');
-      } else {
-        el.classList.add('hidden');
-        el.classList.remove('flex');
-      }
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
     }
 
-    /**
-     * =========================================================================
-     * 4. CAMADA DE DADOS: GOOGLE APPS SCRIPT OU MODO DEMONSTRAÇÃO LOCAL
-     * =========================================================================
-     */
     function normalizeSignaturesArray(arr) {
       const map = {};
       if (Array.isArray(arr)) {
-        arr.forEach((item) => {
-          if (item && item.memberId) {
-            map[item.memberId] = item;
-          }
-        });
+        arr.forEach((item) => { if (item && item.memberId) map[item.memberId] = item; });
       }
       return map;
     }
 
     function readDemoSignatures() {
-      try {
-        const raw = localStorage.getItem(DEMO_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
+      try { const raw = localStorage.getItem(DEMO_STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch { return []; }
     }
 
     function writeDemoSignatures(arr) {
-      try {
-        localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(arr));
-      } catch (e) {
-        console.warn('Erro ao salvar no localStorage:', e);
-      }
+      try { localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(arr)); } catch {}
     }
 
     function confirmResetDemo() {
-      showConfirm(
-        'Limpar Teste Local?',
-        'Isso apagará as assinaturas de demonstração salvas neste navegador para você testar novamente do 0/3.',
-        () => {
-          localStorage.removeItem(DEMO_STORAGE_KEY);
-          signaturesMap = {};
-          renderHomeUI();
-          showToast('Teste local reiniciado (0/3).', 'info');
-        }
-      );
+      showConfirm('Limpar Teste Local?', 'Isso apagará as manifestações e assinaturas locais desta Ata 002/2026.', () => {
+        localStorage.removeItem(DEMO_STORAGE_KEY);
+        signaturesMap = {};
+        renderHomeUI();
+        showToast('Teste local reiniciado (0/3).', 'info');
+      });
     }
 
     async function fetchQuorumStatus(showFeedback = false) {
       const btnRefresh = document.getElementById('btn-refresh');
-      if (btnRefresh) {
-        btnRefresh.disabled = true;
-        btnRefresh.textContent = '⏳ Atualizando...';
-      }
-
+      if (btnRefresh) { btnRefresh.disabled = true; btnRefresh.textContent = '⏳ Atualizando...'; }
       try {
         if (!isCloudMode) {
-          // Modo Demonstração Local
-          const demoArr = readDemoSignatures();
-          signaturesMap = normalizeSignaturesArray(demoArr);
+          signaturesMap = normalizeSignaturesArray(readDemoSignatures());
           renderHomeUI();
           if (showFeedback) showToast('Status local atualizado.', 'info');
           return;
         }
-
-        // Modo Nuvem (Google Apps Script GET)
         const url = `${APPS_SCRIPT_URL}?action=status&ataId=${encodeURIComponent(ATA_ID)}`;
         const response = await fetch(url, { method: 'GET', cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
-
-        if (!data || !data.ok) {
-          throw new Error(data && data.error ? data.error : 'Resposta inválida do servidor.');
-        }
-
+        if (!data || !data.ok) throw new Error(data && data.error ? data.error : 'Resposta inválida.');
         signaturesMap = normalizeSignaturesArray(data.signatures);
         renderHomeUI();
-        if (showFeedback) showToast('Quórum sincronizado com o cartório na nuvem!', 'success');
+        if (showFeedback) showToast('Ata Nº 002/2026 sincronizada com o cartório!', 'success');
       } catch (err) {
-        console.error('Erro ao consultar status:', err);
+        console.error(err);
         showToast('Não foi possível consultar o cartório agora. Tente novamente.', 'error');
       } finally {
-        if (btnRefresh) {
-          btnRefresh.disabled = false;
-          btnRefresh.textContent = '🔄 Atualizar Status';
-        }
+        if (btnRefresh) { btnRefresh.disabled = false; btnRefresh.textContent = '🔄 Atualizar Status'; }
       }
     }
 
     async function sendSignatureToBackend(payload) {
       if (!isCloudMode) {
-        // Modo Demonstração Local
         const list = readDemoSignatures();
-        const exists = list.some((s) => s.memberId === payload.memberId);
-        if (exists) {
+        if (list.some((s) => s.memberId === payload.memberId)) {
           return { ok: true, alreadySigned: true, signatures: list };
         }
         const newList = [...list, payload];
         writeDemoSignatures(newList);
         return { ok: true, alreadySigned: false, signatures: newList };
       }
-
-      // Modo Nuvem (Google Apps Script POST sem preflight CORS)
       const response = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8'
-        },
-        body: JSON.stringify({
-          action: 'sign',
-          ataId: ATA_ID,
-          ...payload
-        })
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'sign', ataId: ATA_ID, ...payload })
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return await response.json();
-    }
-
-    /**
-     * =========================================================================
-     * 5. RENDERIZAÇÃO DA ATA E DO PAINEL DE QUÓRUM 3/3
-     * =========================================================================
-     */
-    function buildAtaHtml() {
-      const presentes = CONFIG_ATA.membros.map((m) => `${m.name} (${m.role})`).join('; ');
-      let html = `
-        <div class="text-center border-b-2 border-navy pb-3 mb-4">
-          <div class="font-sans font-extrabold text-navy text-sm sm:text-base uppercase tracking-wide">${escapeHtml(CONFIG_ATA.titulo)}</div>
-          <div class="font-sans font-semibold text-xs text-slate-600 mt-0.5">${escapeHtml(CONFIG_ATA.subtitulo)}</div>
-        </div>
-        <div class="bg-slate-100/90 border border-slate-200 rounded-lg p-3 mb-4 text-xs sm:text-[13px] font-sans text-slate-700 space-y-1">
-          <div><strong class="text-navy">Data/Hora:</strong> ${escapeHtml(CONFIG_ATA.dataHorario)}</div>
-          <div><strong class="text-navy">Local:</strong> ${escapeHtml(CONFIG_ATA.local)}</div>
-          <div><strong class="text-navy">Presentes:</strong> ${escapeHtml(presentes)}.</div>
-        </div>
-      `;
-
-      CONFIG_ATA.clausulas.forEach((cl) => {
-        html += `
-          <div class="mb-4">
-            <h4 class="font-sans font-bold text-xs sm:text-[13px] uppercase tracking-wide text-navy border-b border-slate-200 pb-1 mb-2">
-              ${escapeHtml(cl.titulo)}
-            </h4>
-            ${cl.paragrafos.map((p) => `<p class="mb-2 text-justify leading-relaxed text-[13.5px] sm:text-sm text-slate-800">${escapeHtml(p)}</p>`).join('')}
-          </div>
-        `;
-      });
-      return html;
     }
 
     function getSignedCount() {
@@ -655,30 +514,104 @@
       return CONFIG_ATA.membros.filter((m) => !signaturesMap[m.id]);
     }
 
+    function getManifestacoesClausula() {
+      const orderIds = ['jorge', 'adiel', 'joao'];
+      return {
+        titulo: '6. MANIFESTAÇÕES DOS CONSELHEIROS E CONSIDERAÇÕES FINAIS',
+        blocos: orderIds.map((id) => {
+          const m = CONFIG_ATA.membros.find((x) => x.id === id);
+          const sig = signaturesMap[id];
+          const fallback = m.isRelator ? '[Aguardando encerramento]' : '[Espaço em aberto para preenchimento]';
+          const texto = sig && sig.manifestacao && sig.manifestacao.trim()
+            ? sig.manifestacao.trim()
+            : fallback;
+          return {
+            rotulo: m.fieldTitle,
+            texto,
+            preenchido: Boolean(sig && sig.manifestacao && sig.manifestacao.trim()),
+            timestamp: sig ? sig.timestamp : null
+          };
+        })
+      };
+    }
+
+    function buildAtaHtml() {
+      const isComplete = getSignedCount() === CONFIG_ATA.membros.length;
+      const subtitulo = isComplete ? CONFIG_ATA.subtituloEncerrado : CONFIG_ATA.subtituloAberto;
+      const composicao = CONFIG_ATA.membros.map((m) => `${m.name} (${m.role})`).join('; ');
+      const cl6 = getManifestacoesClausula();
+
+      let html = `
+        <div class="text-center border-b-2 border-navy pb-3 mb-4">
+          <div class="font-sans font-extrabold text-navy text-sm sm:text-base uppercase tracking-wide">${escapeHtml(CONFIG_ATA.titulo)}</div>
+          <div class="font-sans font-semibold text-xs text-slate-600 mt-0.5">${escapeHtml(subtitulo)}</div>
+        </div>
+        <div class="bg-slate-100/90 border border-slate-200 rounded-lg p-3 mb-4 text-xs sm:text-[13px] font-sans text-slate-700 space-y-1">
+          <div><strong class="text-navy">Data/Hora:</strong> ${escapeHtml(CONFIG_ATA.dataHorario)}</div>
+          <div><strong class="text-navy">Local:</strong> ${escapeHtml(CONFIG_ATA.local)}</div>
+          <div><strong class="text-navy">Composição da Mesa:</strong> ${escapeHtml(composicao)}.</div>
+        </div>
+      `;
+
+      CONFIG_ATA.clausulasFixas.forEach((cl) => {
+        html += `
+          <div class="mb-4">
+            <h4 class="font-sans font-bold text-xs sm:text-[13px] uppercase tracking-wide text-navy border-b border-slate-200 pb-1 mb-2">
+              ${escapeHtml(cl.titulo)}
+            </h4>
+            ${cl.paragrafos.map((p) => `<p class="mb-2 text-justify leading-relaxed text-[13.5px] sm:text-sm text-slate-800">${escapeHtml(p)}</p>`).join('')}
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="mb-2">
+          <h4 class="font-sans font-bold text-xs sm:text-[13px] uppercase tracking-wide text-navy border-b border-slate-200 pb-1 mb-2.5">
+            ${escapeHtml(cl6.titulo)}
+          </h4>
+          <div class="space-y-3">
+            ${cl6.blocos.map((b) => `
+              <div class="rounded-lg border ${b.preenchido ? 'border-emerald-200 bg-emerald-50/40' : 'border-dashed border-slate-300 bg-slate-50'} p-3">
+                <div class="font-sans text-xs font-bold text-navy mb-1 flex flex-wrap justify-between gap-1">
+                  <span>${escapeHtml(b.rotulo)}:</span>
+                  ${b.timestamp ? `<span class="text-[11px] font-normal text-emerald-700">Protocolado em ${escapeHtml(b.timestamp)}</span>` : ''}
+                </div>
+                <p class="text-[13.5px] sm:text-sm leading-relaxed whitespace-pre-line ${b.preenchido ? 'text-slate-800 text-justify' : 'text-slate-400 italic'}">${escapeHtml(b.texto)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      return html;
+    }
+
     function renderHomeUI() {
       const total = CONFIG_ATA.membros.length;
       const signedCount = getSignedCount();
       const pending = getPendingMembers();
       const pct = Math.round((signedCount / total) * 100);
 
-      // Barra de progresso
       document.getElementById('quorum-counter').textContent = `${signedCount}/${total}`;
       document.getElementById('quorum-bar').style.width = `${pct}%`;
       document.getElementById('quorum-status-text').textContent =
         signedCount === total
-          ? 'Quórum Pleno Atingido! Documento Oficial Liberado.'
+          ? 'Quórum Pleno Atingido! Ata Nº 002/2026 Encerrada e Liberada.'
           : signedCount === 0
-          ? 'Nenhuma assinatura registrada até o momento.'
-          : `Faltam ${total - signedCount} assinatura(s) para liberar o PDF único.`;
+          ? 'Ata em aberto — aguardando manifestações e assinaturas.'
+          : `Falta(m) ${total - signedCount} manifestação(ões) e assinatura(s) para encerrar.`;
 
-      // Cards dos 3 membros
+      const ataHtml = buildAtaHtml();
+      document.getElementById('ata-preview-home').innerHTML = ataHtml;
+      document.getElementById('ata-sign-content').innerHTML = ataHtml;
+
       const cardsEl = document.getElementById('member-cards');
       cardsEl.innerHTML = '';
 
-      CONFIG_ATA.membros.forEach((m) => {
+      const cardOrder = ['jorge', 'adiel', 'joao'].map((id) => CONFIG_ATA.membros.find((m) => m.id === id));
+
+      cardOrder.forEach((m) => {
         const sig = signaturesMap[m.id];
         const isSigned = Boolean(sig);
-
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.disabled = isSigned;
@@ -689,7 +622,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-sm sm:text-base text-emerald-950">${escapeHtml(m.name)}</span>
-                <span class="text-[11px] font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">✅ Assinado</span>
+                <span class="text-[11px] font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">✅ Manifestado e Assinado</span>
               </div>
               <span class="text-xs text-emerald-800 block mt-0.5">${escapeHtml(m.role)} • ${escapeHtml(sig.timestamp)}</span>
             </div>
@@ -698,24 +631,24 @@
             </div>
           `;
         } else {
+          const badge = m.isRelator ? '⏳ Aguardando encerramento' : '⏳ Aguardando manifestação';
+          const cta = m.isRelator ? 'Encerrar →' : 'Manifestar →';
           btn.className = 'w-full flex items-center justify-between gap-3 p-4 rounded-xl border-2 border-slate-200 bg-slate-50/80 hover:border-royal hover:bg-blue-50/60 transition text-left group active:scale-[0.99]';
           btn.onclick = () => openSignScreen(m);
           btn.innerHTML = `
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-sm sm:text-base text-navy group-hover:text-royal transition">${escapeHtml(m.name)}</span>
-                <span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">⏳ Aguardando assinatura</span>
+                <span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">${badge}</span>
               </div>
               <span class="text-xs text-slate-500 block mt-0.5">${escapeHtml(m.role)}</span>
             </div>
-            <span class="text-royal font-extrabold text-lg group-hover:translate-x-1 transition-transform shrink-0">Assinar →</span>
+            <span class="text-royal font-extrabold text-sm sm:text-base group-hover:translate-x-1 transition-transform shrink-0">${cta}</span>
           `;
         }
-
         cardsEl.appendChild(btn);
       });
 
-      // Card do Documento Único (Trava de Quórum 3/3)
       const lockCard = document.getElementById('pdf-lock-card');
       const lockIcon = document.getElementById('pdf-lock-icon');
       const lockTitle = document.getElementById('pdf-lock-title');
@@ -724,16 +657,15 @@
 
       if (signedCount === total) {
         lockCard.className = 'rounded-2xl shadow-md border-2 p-5 sm:p-6 transition-all bg-gradient-to-br from-emerald-50 to-amber-50 border-gold';
-        lockIcon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-emerald-600 text-white shadow-xs';
+        lockIcon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-emerald-600 text-white shadow-sm';
         lockIcon.textContent = '🔓';
         lockTitle.className = 'text-base sm:text-lg font-extrabold text-emerald-950';
-        lockTitle.textContent = 'Quórum Completo (3/3) — Documento Único Liberado!';
+        lockTitle.textContent = 'Quórum Completo (3/3) — Ata Nº 002/2026 Liberada!';
         lockDesc.className = 'text-xs sm:text-sm text-emerald-900 mt-1 leading-relaxed';
-        lockDesc.textContent = 'Todos os três conselheiros registraram suas rubricas eletrônicas. Qualquer membro pode baixar agora o PDF oficial consolidado.';
-
+        lockDesc.textContent = 'Todas as manifestações, considerações finais e rubricas manuscritas foram protocoladas. Baixe o PDF oficial consolidado.';
         pdfBtn.disabled = false;
         pdfBtn.className = 'w-full py-4 px-5 rounded-xl font-extrabold text-sm sm:text-base text-white bg-gradient-to-r from-emerald-600 via-emerald-700 to-navy hover:opacity-95 shadow-md transition active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer';
-        pdfBtn.textContent = '📜 Baixar Ata Única Oficial Assinada (PDF — 3/3)';
+        pdfBtn.textContent = '📜 Baixar Ata Nº 002/2026 Oficial Encerrada (PDF — 3/3)';
       } else {
         const missingNames = pending.map((m) => m.name).join(' e ');
         lockCard.className = 'rounded-2xl shadow-sm border-2 p-5 sm:p-6 transition-all bg-slate-50 border-slate-300';
@@ -742,45 +674,54 @@
         lockTitle.className = 'text-base sm:text-lg font-extrabold text-navy';
         lockTitle.textContent = `Documento Único Bloqueado (${signedCount}/${total})`;
         lockDesc.className = 'text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed';
-        lockDesc.innerHTML = `O PDF oficial consolidado só será liberado quando todos assinarem. Ainda falta(m): <strong class="text-navy">${escapeHtml(missingNames)}</strong>.`;
-
+        lockDesc.innerHTML = `O PDF oficial consolidado só será liberado com as 3 manifestações e assinaturas. Ainda falta(m): <strong class="text-navy">${escapeHtml(missingNames)}</strong>.`;
         pdfBtn.disabled = true;
         pdfBtn.className = 'w-full py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-slate-300 text-slate-600 cursor-not-allowed';
         pdfBtn.textContent = `🔒 PDF Oficial Bloqueado — Aguardando Quórum Completo (${signedCount}/${total})`;
       }
     }
 
-    /**
-     * =========================================================================
-     * 6. TELA DE ASSINATURA E CANVAS COMPACTO (420x130px PARA GOOGLE SHEETS)
-     * =========================================================================
-     */
     const canvas = document.getElementById('sig-canvas');
     const ctx = canvas.getContext('2d');
-    let isDrawing = false;
-    let hasDrawn = false;
-    let lastPt = null;
+    let isDrawing = false, hasDrawn = false, lastPt = null;
+
+    const manifestInput = document.getElementById('manifestacao-input');
+    manifestInput.addEventListener('input', () => {
+      document.getElementById('manifestacao-count').textContent = `${manifestInput.value.length}/2000`;
+    });
 
     function openSignScreen(member) {
       if (signaturesMap[member.id]) {
-        showToast('Este conselheiro já registrou sua assinatura.', 'warning');
+        showToast('Este conselheiro já registrou manifestação e assinatura.', 'warning');
         return;
       }
       selectedMember = member;
       document.getElementById('sign-member-name').textContent = member.name;
       document.getElementById('sign-member-role').textContent = member.role;
+      document.getElementById('manifestacao-label').textContent = `📝 ${member.fieldTitle}`;
+      document.getElementById('manifestacao-helper').textContent = member.helper;
+      manifestInput.placeholder = member.placeholder;
+      manifestInput.value = '';
+      document.getElementById('manifestacao-count').textContent = '0/2000';
+
+      const warnEl = document.getElementById('relator-warning');
+      const faltantesOutros = CONFIG_ATA.membros.filter((m) => !m.isRelator && !signaturesMap[m.id]);
+      if (member.isRelator && faltantesOutros.length > 0) {
+        warnEl.innerHTML = `<strong>⚠️ Aviso ao Relator:</strong> ${escapeHtml(faltantesOutros.map((m) => m.name).join(' e '))} ainda não protocolou(aram) manifestação. Conforme a Cláusula 5, recomenda-se aguardar para lavrar o encerramento definitivo, mas você pode prosseguir se desejar.`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
       document.getElementById('solemn-label').textContent =
-        `Declaro que sou ${member.name}, li integralmente a Ata Nº 001/2026 e autorizo o registro definitivo da minha assinatura eletrônica.`;
+        `Declaro que sou ${member.name}, li integralmente a Ata Nº 002/2026 e autorizo o protocolo definitivo da minha manifestação e da minha assinatura eletrônica.`;
       document.getElementById('solemn-checkbox').checked = false;
 
+      document.getElementById('ata-sign-content').innerHTML = buildAtaHtml();
       document.getElementById('screen-home').classList.add('hidden');
       document.getElementById('screen-done').classList.add('hidden');
       document.getElementById('screen-sign').classList.remove('hidden');
-
-      setTimeout(() => {
-        resizeCanvas();
-        clearCanvas();
-      }, 60);
+      setTimeout(() => { resizeCanvas(); clearCanvas(); }, 60);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -798,7 +739,6 @@
       if (!rect.width || !rect.height) return;
       const ratio = Math.max(window.devicePixelRatio || 1, 1);
       const snapshot = hasDrawn ? canvas.toDataURL('image/png') : null;
-
       canvas.width = Math.floor(rect.width * ratio);
       canvas.height = Math.floor(rect.height * ratio);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -807,7 +747,6 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.strokeStyle = '#1a365d';
-
       if (snapshot) {
         const img = new Image();
         img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
@@ -824,8 +763,7 @@
 
     function startDraw(e) {
       if (e.button && e.button !== 0) return;
-      isDrawing = true;
-      hasDrawn = true;
+      isDrawing = true; hasDrawn = true;
       document.getElementById('sig-hint').classList.add('hidden');
       lastPt = getPt(e);
       ctx.beginPath();
@@ -838,18 +776,12 @@
     function moveDraw(e) {
       if (!isDrawing) return;
       const pt = getPt(e);
-      ctx.beginPath();
-      ctx.moveTo(lastPt.x, lastPt.y);
-      ctx.lineTo(pt.x, pt.y);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lastPt.x, lastPt.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
       lastPt = pt;
       if (e.cancelable) e.preventDefault();
     }
 
-    function endDraw() {
-      isDrawing = false;
-      lastPt = null;
-    }
+    function endDraw() { isDrawing = false; lastPt = null; }
 
     if (window.PointerEvent) {
       canvas.addEventListener('pointerdown', startDraw);
@@ -862,13 +794,11 @@
       window.addEventListener('mouseup', endDraw);
       canvas.addEventListener('touchstart', startDraw, { passive: false });
       canvas.addEventListener('touchmove', moveDraw, { passive: false });
-      canvas.addEventListener('touchend', endDraw);
+      window.addEventListener('touchend', endDraw);
     }
 
     window.addEventListener('resize', () => {
-      if (!document.getElementById('screen-sign').classList.contains('hidden')) {
-        resizeCanvas();
-      }
+      if (!document.getElementById('screen-sign').classList.contains('hidden')) resizeCanvas();
     });
 
     function clearCanvas() {
@@ -877,38 +807,22 @@
       document.getElementById('sig-hint').classList.remove('hidden');
     }
 
-    /**
-     * Exporta a assinatura para um canvas auxiliar compacto de 420x130px
-     * garantindo string PNG base64 pequena (~4KB a 15KB) para o Google Sheets.
-     */
     function exportCompactSignaturePNG() {
       const aux = document.createElement('canvas');
-      aux.width = 420;
-      aux.height = 130;
+      aux.width = 420; aux.height = 130;
       const actx = aux.getContext('2d');
       actx.clearRect(0, 0, 420, 130);
       actx.drawImage(canvas, 0, 0, 420, 130);
       return aux.toDataURL('image/png');
     }
 
-    /**
-     * =========================================================================
-     * 7. HASH SHA-256 (COM FALLBACK SEGURO) E ENVIO DA ASSINATURA
-     * =========================================================================
-     */
     async function sha256Short16(input) {
       try {
         if (window.crypto && window.crypto.subtle) {
           const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
-          return Array.from(new Uint8Array(buf))
-            .map((b) => b.toString(16).padStart(2, '0'))
-            .join('')
-            .slice(0, 16)
-            .toUpperCase();
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16).toUpperCase();
         }
-      } catch (e) {
-        console.warn('Fallback de hash acionado:', e);
-      }
+      } catch {}
       let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
       for (let i = 0; i < input.length; i++) {
         const ch = input.charCodeAt(i);
@@ -920,12 +834,16 @@
 
     async function submitSignature() {
       if (!selectedMember) return;
-
+      const manifestacao = manifestInput.value.trim();
+      if (manifestacao.length < 5) {
+        showToast('Escreva sua manifestação formal (mínimo 5 caracteres) antes de assinar.', 'warning');
+        manifestInput.focus();
+        return;
+      }
       if (!hasDrawn) {
         showToast('Desenhe sua assinatura no quadro antes de confirmar.', 'warning');
         return;
       }
-
       if (!document.getElementById('solemn-checkbox').checked) {
         showToast('Marque a declaração solene de confirmação antes de registrar.', 'warning');
         return;
@@ -933,16 +851,12 @@
 
       const timestamp = new Date().toLocaleString('pt-BR', {
         timeZone: 'America/Manaus',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
       });
 
       const signatureDataUrl = exportCompactSignaturePNG();
-      const hash = await sha256Short16(`${ATA_ID}|${selectedMember.id}|${timestamp}|${signatureDataUrl.slice(0, 160)}`);
+      const hash = await sha256Short16(`${ATA_ID}|${selectedMember.id}|${timestamp}|${manifestacao.slice(0, 120)}|${signatureDataUrl.slice(0, 120)}`);
 
       const payload = {
         memberId: selectedMember.id,
@@ -950,30 +864,25 @@
         role: selectedMember.role,
         timestamp,
         hash,
-        signatureDataUrl
+        signatureDataUrl,
+        manifestacao
       };
 
-      setLoading(true, 'Registrando assinatura no cartório digital...');
-
+      setLoading(true, 'Protocolando manifestação e assinatura no cartório...');
       try {
         const result = await sendSignatureToBackend(payload);
-        if (!result || !result.ok) {
-          throw new Error(result && result.error ? result.error : 'Falha ao registrar assinatura.');
-        }
-
+        if (!result || !result.ok) throw new Error(result && result.error ? result.error : 'Falha ao registrar.');
         signaturesMap = normalizeSignaturesArray(result.signatures);
         renderHomeUI();
-
         if (result.alreadySigned) {
           showToast('Este membro já havia assinado anteriormente. Quórum atualizado.', 'warning');
         } else {
-          showToast('Assinatura registrada com sucesso no cartório digital!', 'success');
+          showToast('Manifestação e assinatura registradas com sucesso!', 'success');
         }
-
         showDoneScreen(signaturesMap[selectedMember.id] || payload);
       } catch (err) {
-        console.error('Erro ao enviar assinatura:', err);
-        showToast('Erro ao registrar assinatura. Verifique sua conexão e tente novamente.', 'error');
+        console.error(err);
+        showToast('Erro ao registrar. Verifique sua conexão e tente novamente.', 'error');
       } finally {
         setLoading(false);
       }
@@ -989,6 +898,7 @@
       document.getElementById('done-name').textContent = `${sig.name} (${sig.role})`;
       document.getElementById('done-time').textContent = `${sig.timestamp} (Manaus/AM)`;
       document.getElementById('done-hash').textContent = sig.hash;
+      document.getElementById('done-manifestacao').textContent = sig.manifestacao || '—';
 
       const banner = document.getElementById('done-banner');
       const icon = document.getElementById('done-icon');
@@ -997,120 +907,88 @@
       const pdfBox = document.getElementById('done-pdf-box');
 
       let waMsg = '';
-
       if (isComplete) {
         banner.className = 'rounded-xl p-4 text-center border-2 bg-emerald-50 border-emerald-300 text-emerald-950';
         icon.textContent = '🎉🔓';
-        title.textContent = 'Quórum Completo (3/3) — Ata Oficial Liberada!';
-        subtitle.textContent = 'Todos os três membros assinaram. O PDF único consolidado já está pronto para download!';
+        title.textContent = 'Quórum Completo (3/3) — Ata Nº 002/2026 Encerrada!';
+        subtitle.textContent = 'Todas as manifestações e rubricas foram registradas. O PDF oficial está liberado!';
         pdfBox.classList.remove('hidden');
-
         waMsg =
-`🎉 *QUÓRUM COMPLETO (3/3) — ATA Nº 001/2026 LIBERADA!*
+`🎉 *QUÓRUM COMPLETO (3/3) — ATA Nº 002/2026 ENCERRADA!*
 🏛️ *Conselho Supremo da Irmandade (Manaus/AM)*
 
-✅ *${sig.name}* acabou de registrar a assinatura final!
+✅ *${sig.name}* protocolou o encerramento/assinatura final!
 🔐 *Hash:* ${sig.hash}
 
-📜 O *PDF Oficial Consolidado com as 3 assinaturas* já está destravado para download no portal:
+📜 O *PDF Oficial Consolidado com todas as manifestações e as 3 assinaturas* já está liberado:
 🔗 ${PORTAL_PUBLIC_URL}
 
-_Publique-se, baixe-se, cumpra-se!_ ⚖️`;
+_Registre-se, arquive-se, remarque-se!_ ⚖️`;
       } else {
         const missingNames = pending.map((m) => m.name).join(' e ');
         banner.className = 'rounded-xl p-4 text-center border bg-blue-50 border-blue-200 text-navy';
         icon.textContent = '✅';
-        title.textContent = `Assinatura Registrada (${signedCount}/${total})!`;
-        subtitle.textContent = `Falta(m) ${total - signedCount} assinatura(s) (${missingNames}) para destravar o PDF oficial único.`;
+        title.textContent = `Manifestação Protocolada (${signedCount}/${total})!`;
+        subtitle.textContent = `Falta(m): ${missingNames} para encerrar a Ata Nº 002/2026 e liberar o PDF.`;
         pdfBox.classList.add('hidden');
-
         waMsg =
-`✅ *ASSINATURA REGISTRADA (${signedCount}/${total}) — ATA Nº 001/2026*
+`✅ *MANIFESTAÇÃO E ASSINATURA REGISTRADAS (${signedCount}/${total}) — ATA Nº 002/2026*
 🏛️ *Conselho Supremo da Irmandade (Manaus/AM)*
 
-👤 *Membro:* ${sig.name} (${sig.role})
+👤 *Conselheiro:* ${sig.name} (${sig.role})
 🕒 *Data/Hora:* ${sig.timestamp}
 🔐 *Hash:* ${sig.hash}
 
-⏳ *Falta(m) assinar para destravar o PDF único:* ${missingNames}
-🔗 *Assine aqui:* ${PORTAL_PUBLIC_URL}`;
+⏳ *Falta(m) se manifestar/assinar:* ${missingNames}
+🔗 *Acesse a Ata aqui:* ${PORTAL_PUBLIC_URL}`;
       }
 
       document.getElementById('done-wa-link').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waMsg)}`;
-
       document.getElementById('screen-sign').classList.add('hidden');
       document.getElementById('screen-home').classList.add('hidden');
       document.getElementById('screen-done').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /**
-     * =========================================================================
-     * 8. GERAÇÃO DO PDF ÚNICO CONSOLIDADO (jsPDF VETORIAL — 3 COLUNAS)
-     * =========================================================================
-     */
     async function generateConsolidatedPDF() {
       if (getSignedCount() < CONFIG_ATA.membros.length) {
         showToast('O PDF oficial só é liberado quando os 3 membros assinarem.', 'warning');
         return;
       }
-
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast('Biblioteca jsPDF não carregada. Recarregue a página.', 'error');
         return;
       }
 
-      setLoading(true, 'Gerando PDF oficial consolidado (3/3)...');
-
+      setLoading(true, 'Gerando PDF oficial da Ata Nº 002/2026 (3/3)...');
       try {
         const orderedSigs = CONFIG_ATA.membros.map((m) => signaturesMap[m.id]);
-        const masterHash = await sha256Short16(
-          `${ATA_ID}|${orderedSigs.map((s) => s.hash).join('|')}`
-        );
+        const masterHash = await sha256Short16(`${ATA_ID}|${orderedSigs.map((s) => s.hash).join('|')}`);
 
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-
-        const pageW = doc.internal.pageSize.getWidth();  // 210mm
-        const pageH = doc.internal.pageSize.getHeight(); // 297mm
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
         const marginX = 16;
-        const contentW = pageW - marginX * 2;            // 178mm
-        const bottomLimit = pageH - 22;                  // 275mm
-
+        const contentW = pageW - marginX * 2;
+        const bottomLimit = pageH - 22;
         let y = 22;
 
         function drawPageChrome(isFirst) {
-          // Moldura externa fina azul marinho
-          doc.setDrawColor(26, 54, 93);
-          doc.setLineWidth(0.4);
+          doc.setDrawColor(26, 54, 93); doc.setLineWidth(0.4);
           doc.rect(9, 9, pageW - 18, pageH - 18);
-
-          // Linha interna dourada sutil
-          doc.setDrawColor(214, 158, 46);
-          doc.setLineWidth(0.2);
+          doc.setDrawColor(214, 158, 46); doc.setLineWidth(0.2);
           doc.rect(10.5, 10.5, pageW - 21, pageH - 21);
-
           if (isFirst) {
-            doc.setFillColor(26, 54, 93);
-            doc.rect(10.5, 10.5, pageW - 21, 21, 'F');
-
-            doc.setFillColor(214, 158, 46);
-            doc.rect(10.5, 31.5, pageW - 21, 1.4, 'F');
-
-            doc.setTextColor(255, 255, 255);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(12);
+            doc.setFillColor(26, 54, 93); doc.rect(10.5, 10.5, pageW - 21, 21, 'F');
+            doc.setFillColor(214, 158, 46); doc.rect(10.5, 31.5, pageW - 21, 1.4, 'F');
+            doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
             doc.text(CONFIG_ATA.titulo, pageW / 2, 19.5, { align: 'center' });
-
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.8);
-            doc.setTextColor(254, 252, 191);
-            doc.text(CONFIG_ATA.subtitulo, pageW / 2, 26.5, { align: 'center' });
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2); doc.setTextColor(254, 252, 191);
+            doc.text(CONFIG_ATA.subtituloEncerrado, pageW / 2, 26.5, { align: 'center' });
           } else {
-            doc.setFillColor(26, 54, 93);
-            doc.rect(10.5, 10.5, pageW - 21, 2, 'F');
-            doc.setFillColor(214, 158, 46);
-            doc.rect(10.5, 12.5, pageW - 21, 0.7, 'F');
+            doc.setFillColor(26, 54, 93); doc.rect(10.5, 10.5, pageW - 21, 2, 'F');
+            doc.setFillColor(214, 158, 46); doc.rect(10.5, 12.5, pageW - 21, 0.7, 'F');
           }
         }
 
@@ -1122,183 +1000,125 @@ _Publique-se, baixe-se, cumpra-se!_ ⚖️`;
           }
         }
 
-        // Página 1
         drawPageChrome(true);
         y = 38;
 
-        // Caixa de Metadados
-        const presentesStr = CONFIG_ATA.membros.map((m) => `${m.name} (${m.role})`).join('; ');
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.5);
+        const composicaoStr = CONFIG_ATA.membros.map((m) => `${m.name} (${m.role})`).join('; ');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
         const lData = doc.splitTextToSize(`Data/Hora: ${CONFIG_ATA.dataHorario}`, contentW - 8);
         const lLocal = doc.splitTextToSize(`Local: ${CONFIG_ATA.local}`, contentW - 8);
-        const lPres = doc.splitTextToSize(`Presentes: ${presentesStr}.`, contentW - 8);
-        const metaH = (lData.length + lLocal.length + lPres.length) * 4.2 + 6;
+        const lMesa = doc.splitTextToSize(`Composição da Mesa: ${composicaoStr}.`, contentW - 8);
+        const metaH = (lData.length + lLocal.length + lMesa.length) * 4.2 + 6;
 
-        doc.setFillColor(237, 242, 247);
-        doc.setDrawColor(203, 213, 225);
-        doc.setLineWidth(0.3);
+        doc.setFillColor(237, 242, 247); doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.3);
         doc.roundedRect(marginX, y, contentW, metaH, 2, 2, 'FD');
 
         let my = y + 5;
         doc.setTextColor(26, 32, 44);
-        doc.text(lData, marginX + 4, my);
-        my += lData.length * 4.2 + 0.6;
-        doc.text(lLocal, marginX + 4, my);
-        my += lLocal.length * 4.2 + 0.6;
-        doc.text(lPres, marginX + 4, my);
-
+        doc.text(lData, marginX + 4, my); my += lData.length * 4.2 + 0.6;
+        doc.text(lLocal, marginX + 4, my); my += lLocal.length * 4.2 + 0.6;
+        doc.text(lMesa, marginX + 4, my);
         y += metaH + 6;
 
-        // Cláusulas da Ata
-        CONFIG_ATA.clausulas.forEach((cl) => {
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(9.8);
+        CONFIG_ATA.clausulasFixas.forEach((cl) => {
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(9.6);
           const titleLines = doc.splitTextToSize(cl.titulo, contentW);
-          checkPageBreak(titleLines.length * 4.8 + 16);
-
-          doc.setTextColor(26, 54, 93);
-          doc.text(titleLines, marginX, y);
-          y += titleLines.length * 4.6 + 1;
-
-          doc.setDrawColor(214, 158, 46);
-          doc.setLineWidth(0.3);
+          checkPageBreak(titleLines.length * 4.6 + 16);
+          doc.setTextColor(26, 54, 93); doc.text(titleLines, marginX, y);
+          y += titleLines.length * 4.5 + 1;
+          doc.setDrawColor(214, 158, 46); doc.setLineWidth(0.3);
           doc.line(marginX, y, marginX + contentW, y);
           y += 4.5;
 
-          doc.setFont('times', 'normal');
-          doc.setFontSize(10.2);
-          doc.setTextColor(26, 32, 44);
-
+          doc.setFont('times', 'normal'); doc.setFontSize(10.1); doc.setTextColor(26, 32, 44);
           cl.paragrafos.forEach((para) => {
-            const isBullet = para.trim().startsWith('•');
-            const indent = isBullet ? 3.5 : 0;
-            const lines = doc.splitTextToSize(para, contentW - indent);
-            lines.forEach((line) => {
-              checkPageBreak(5.2);
-              doc.text(line, marginX + indent, y);
-              y += 4.7;
-            });
+            const lines = doc.splitTextToSize(para, contentW);
+            lines.forEach((line) => { checkPageBreak(5.2); doc.text(line, marginX, y); y += 4.7; });
             y += 1.8;
           });
-
           y += 2;
         });
 
-        // =====================================================================
-        // SEÇÃO FINAL: CERTIFICADO DE ASSINATURAS ELETRÔNICAS (3 COLUNAS)
-        // =====================================================================
-        const certHeight = 62;
-        checkPageBreak(certHeight + 4);
+        const cl6 = getManifestacoesClausula();
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.6);
+        const cl6Title = doc.splitTextToSize(cl6.titulo, contentW);
+        checkPageBreak(cl6Title.length * 4.6 + 18);
+        doc.setTextColor(26, 54, 93); doc.text(cl6Title, marginX, y);
+        y += cl6Title.length * 4.5 + 1;
+        doc.setDrawColor(214, 158, 46); doc.setLineWidth(0.3);
+        doc.line(marginX, y, marginX + contentW, y);
+        y += 4.5;
 
+        cl6.blocos.forEach((b) => {
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(8.8);
+          const headLines = doc.splitTextToSize(`${b.rotulo}${b.timestamp ? ` (${b.timestamp})` : ''}:`, contentW - 4);
+          checkPageBreak(headLines.length * 4.2 + 12);
+          doc.setTextColor(26, 54, 93);
+          doc.text(headLines, marginX + 2, y);
+          y += headLines.length * 4.2 + 1;
+
+          doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(26, 32, 44);
+          const bodyLines = doc.splitTextToSize(b.texto, contentW - 4);
+          bodyLines.forEach((line) => { checkPageBreak(5); doc.text(line, marginX + 2, y); y += 4.6; });
+          y += 3.2;
+        });
+
+        checkPageBreak(66);
         y += 3;
-        doc.setFillColor(26, 54, 93);
-        doc.roundedRect(marginX, y, contentW, 8, 1.5, 1.5, 'F');
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        doc.setTextColor(254, 252, 191);
+        doc.setFillColor(26, 54, 93); doc.roundedRect(marginX, y, contentW, 8, 1.5, 1.5, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(254, 252, 191);
         doc.text('CERTIFICADO DE ASSINATURAS ELETRÔNICAS (QUÓRUM 3/3)', pageW / 2, y + 5.3, { align: 'center' });
         y += 11;
 
-        const gap = 4;
-        const colW = (contentW - gap * 2) / 3; // ~56.6mm cada coluna
-        const cardH = 48;
-
+        const gap = 4, colW = (contentW - gap * 2) / 3, cardH = 48;
         orderedSigs.forEach((sig, idx) => {
           const x = marginX + idx * (colW + gap);
-
-          // Card da assinatura
-          doc.setFillColor(248, 250, 252);
-          doc.setDrawColor(26, 54, 93);
-          doc.setLineWidth(0.35);
+          doc.setFillColor(248, 250, 252); doc.setDrawColor(26, 54, 93); doc.setLineWidth(0.35);
           doc.roundedRect(x, y, colW, cardH, 2, 2, 'FD');
-
-          // Selo verde no topo
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(6.5);
-          doc.setTextColor(22, 101, 52);
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(6.5); doc.setTextColor(22, 101, 52);
           doc.text('ASSINADO DIGITALMENTE', x + colW / 2, y + 4.5, { align: 'center' });
-
-          // Imagem real da rubrica manuscrita
           if (sig.signatureDataUrl) {
-            try {
-              doc.addImage(sig.signatureDataUrl, 'PNG', x + 4, y + 6.5, colW - 8, 15.5);
-            } catch (e) {
-              console.warn('Falha ao desenhar imagem da assinatura:', e);
-            }
+            try { doc.addImage(sig.signatureDataUrl, 'PNG', x + 4, y + 6.5, colW - 8, 15.5); } catch {}
           }
-
-          // Linha da assinatura
-          doc.setDrawColor(148, 163, 184);
-          doc.setLineWidth(0.25);
+          doc.setDrawColor(148, 163, 184); doc.setLineWidth(0.25);
           doc.line(x + 4, y + 23.5, x + colW - 4, y + 23.5);
-
-          // Nome completo (quebra se for longo)
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(7.5);
-          doc.setTextColor(26, 54, 93);
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(7.4); doc.setTextColor(26, 54, 93);
           const nameLines = doc.splitTextToSize(sig.name, colW - 6);
-          doc.text(nameLines.slice(0, 2), x + colW / 2, y + 27.5, { align: 'center' });
-
-          // Cargo
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(6.8);
-          doc.setTextColor(71, 85, 105);
-          doc.text(sig.role, x + colW / 2, y + 34.5, { align: 'center' });
-
-          // Data/Hora Manaus
-          doc.setFontSize(6.2);
-          doc.text(sig.timestamp, x + colW / 2, y + 39.2, { align: 'center' });
-
-          // Hash Individual
-          doc.setFont('courier', 'bold');
-          doc.setFontSize(6.5);
-          doc.setTextColor(26, 54, 93);
-          doc.text(`Hash: ${sig.hash}`, x + colW / 2, y + 44.2, { align: 'center' });
+          doc.text(nameLines.slice(0, 2), x + colW / 2, y + 27.2, { align: 'center' });
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(6.4); doc.setTextColor(71, 85, 105);
+          const roleLines = doc.splitTextToSize(sig.role, colW - 6);
+          doc.text(roleLines.slice(0, 2), x + colW / 2, y + 33.8, { align: 'center' });
+          doc.setFontSize(6.1);
+          doc.text(sig.timestamp, x + colW / 2, y + 39.8, { align: 'center' });
+          doc.setFont('courier', 'bold'); doc.setFontSize(6.4); doc.setTextColor(26, 54, 93);
+          doc.text(`Hash: ${sig.hash}`, x + colW / 2, y + 44.5, { align: 'center' });
         });
 
-        // Rodapé com numeração de página e Hash Mestre Consolidado
         const totalPages = doc.internal.getNumberOfPages();
         for (let i = 1; i <= totalPages; i++) {
           doc.setPage(i);
-          doc.setDrawColor(203, 213, 225);
-          doc.setLineWidth(0.25);
+          doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.25);
           doc.line(marginX, pageH - 16.5, pageW - marginX, pageH - 16.5);
-
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(7.5);
-          doc.setTextColor(100, 116, 139);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139);
           doc.text(
             `Página ${i} de ${totalPages}  •  Conselho Supremo da Irmandade (Manaus/AM)  •  Hash Mestre: ${masterHash}`,
-            pageW / 2,
-            pageH - 12.5,
-            { align: 'center' }
+            pageW / 2, pageH - 12.5, { align: 'center' }
           );
         }
 
-        doc.save('Ata_001_2026_Conselho_Supremo_OFICIAL_3de3.pdf');
-        showToast('PDF Oficial Consolidado (3/3) baixado com sucesso!', 'success');
+        doc.save('Ata_002_2026_Conselho_Supremo_OFICIAL_3de3.pdf');
+        showToast('PDF Oficial da Ata Nº 002/2026 baixado com sucesso!', 'success');
       } catch (err) {
-        console.error('Erro ao gerar PDF consolidado:', err);
+        console.error(err);
         showToast('Erro ao gerar o PDF. Tente novamente.', 'error');
       } finally {
         setLoading(false);
       }
     }
 
-    /**
-     * =========================================================================
-     * 9. INICIALIZAÇÃO
-     * =========================================================================
-     */
     window.onload = function () {
-      if (!isCloudMode) {
-        document.getElementById('demo-banner').classList.remove('hidden');
-      }
-      const ataHtml = buildAtaHtml();
-      document.getElementById('ata-preview-home').innerHTML = ataHtml;
-      document.getElementById('ata-sign-content').innerHTML = ataHtml;
-
+      if (!isCloudMode) document.getElementById('demo-banner').classList.remove('hidden');
+      renderHomeUI();
       fetchQuorumStatus(false);
     };
   </script>
