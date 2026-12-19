@@ -439,7 +439,17 @@
     function normalizeSignaturesArray(arr) {
       const map = {};
       if (Array.isArray(arr)) {
-        arr.forEach((item) => { if (item && item.memberId) map[item.memberId] = item; });
+        arr.forEach((item) => {
+          if (item && item.memberId) {
+            const s = Object.assign({}, item);
+            if (typeof s.role === 'string' && s.role.includes('<<<M>>>')) {
+              const p = s.role.split('<<<M>>>');
+              s.role = p[0];
+              if (!s.manifestacao) s.manifestacao = p.slice(1).join('<<<M>>>');
+            }
+            map[s.memberId] = s;
+          }
+        });
       }
       return map;
     }
